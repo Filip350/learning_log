@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Silnik grafiki 3D – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main>
+      <article>
+        <h2>Silnik grafiki 3D</h2>
+        <p>
+          Po próbach w Pythonie i C wracam do grafiki 3D. Tym razem z kursem
+          TinyRenderer i w C++, którego przy okazji też muszę się nauczyć.
+        </p>
+        <p>
+          <strong>Źródła:</strong>
+          <a href="https://github.com/ssloy/tinyrenderer/wiki">TinyRenderer</a> ·
+          <a href="https://gfxcourses.stanford.edu/cs248a/winter26/">Stanford CS248A</a> ·
+          <a href="https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/">MIT 6.837</a>
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/3d_renderer">GitHub</a> ·
+          <a href="projekty/silnik-3d/index.html#devlog">Devlog</a>
+        </p>
+        <h3>Plan projektu według kursu</h3>
+        <ol>
+          <li>Narysować siatkę modelu za pomocą algorytmu Bresenhama.</li>
+          <li>Wypełnić trójkąty i odrzucić ściany zwrócone tyłem do kamery.</li>
+          <li>Użyć bufora głębokości, żeby dla każdego piksela wybrać najbliższy fragment modelu.</li>
+          <li>Wprowadzić rzut perspektywiczny i możliwość zmiany położenia kamery.</li>
+          <li>Napisać shadery odpowiedzialne za tekstury i oświetlenie, a potem dodać mapy normalnych.</li>
+          <li>Dodać mapy cieni i okluzję otoczenia, żeby przyciemnić zagłębienia modelu.</li>
+          <li>Na koniec porównać własny renderer z aplikacją korzystającą z OpenGL i GLSL.</li>
+        </ol>
+      </article>
+      <hr>
+      <section id="devlog">
+        <h2>Devlog</h2>
+        <article>
+          <h3 id="pierwszy-piksel">2026-12-13 — Pierwsza linijka, godzina nauki</h3>
+          <p>
+            Trafiłem na kurs TinyRenderer. Silnik grafiki 3D od zera?
+            O kurde, to będzie trudne. Jeszcze będę musiał sam sobie
+            wytłumaczyć, jak to wszystko działa. I właśnie to mi się spodobało.
+          </p>
+          <p>
+            Pierwsze zadanie w kursie? Narysować jeden czerwony piksel na czarnym tle
+            i zapisać obraz do pliku. Miałem pisać wszystko od zera,
+            a na dzień dobry skopiowałem dwa pliki od autora kursu.
+          </p>
+          <p>
+            W <code>tgaimage.h</code> autor opisał między innymi, z czego składa się kolor,
+            a w <code>tgaimage.cpp</code> napisał, jak ustawić piksel i zapisać obraz.
+            Niewiele z tego rozumiałem, więc analizę obu plików zostawiłem
+            sobie na koniec.
+          </p>
+          <p>
+            W swoim pliku <code>main.cpp</code> dołączyłem definicje z kursu
+            i zabrałem się za dwa kolory z przykładu. Najpierw biały.
+          </p>
+          <pre><code class="language-cpp">#include "tgaimage.h"
+const TGAColor white = TGAColor(255, 255, 255, 255);
+const TGAColor red = TGAColor(255, 0, 0, 255);</code></pre>
+          <p>
+            Szukam w <code>tgaimage.h</code>, co to za <code>TGAColor</code>, a tam
+            <code>struct TGAColor</code>. Super. Teraz jeszcze muszę się dowiedzieć,
+            co to jest <code>struct</code>.
+          </p>
+          <p>
+            Nie wiedziałem, że w C++ mogę sam sobie stworzyć typ danych.
+            Właśnie do tego służy <code>struct</code>. Autor zebrał w nim cztery
+            wartości opisujące kolor. Pierwsze trzy mówią, ile jest czerwieni,
+            zieleni i błękitu, a ostatnia określa krycie.
+          </p>
+          <p>
+            No i co mi wyszło? Wszystkie trzy
+            kolory świecą na maksa, zmienna nazywa się <code>white</code>,
+            a ja w notatkach piszę „czarny maksymalnie nieprzezroczysty”.
+            Przynajmniej z kryciem trafiłem.
+          </p>
+          <p>
+            W definicji czerwieni wystarczyło wyzerować zielony i niebieski.
+            Pierwszy kolor zajął mi godzinę, drugi dwie sekundy.
+            Tempo rośnie. Na razie mam dwa kolory i zero pikseli.
+          </p>
+          <p>
+            Dopiero potem dotarłem do <code>main</code>, czyli funkcji, od której
+            zaczyna się program. To tu wreszcie pojawia się mój piksel.
+          </p>
+          <pre><code class="language-cpp">int main(int argc, char** argv) {
+  TGAImage image(100, 100, TGAImage::RGB);
+  image.set(52, 41, red);
+  image.flip_vertically();
+  image.write_tga_file("output.tga");
+  return 0;
+}</code></pre>
+          <p>
+            W końcu połączyłem <code>int</code> na początku
+            z <code>return 0</code> na końcu. Program zwraca systemowi liczbę,
+            a zero oznacza, że wszystko poszło dobrze.
+          </p>
+          <p>
+            Obok nazwy <code>main</code> trafiłem na <code>char**</code>. Co oznaczają te
+            dwie gwiazdki? Wskaźnik do wskaźnika. No, teraz już wszystko jasne.
+            Do tego jeszcze wrócę.
+          </p>
+          <p>
+            Utworzyłem obraz 100 × 100 pikseli w formacie RGB, czyli po jednym
+            bajcie na czerwień, zieleń i błękit w każdym pikselu. W punkcie (52, 41)
+            ustawiłem kolor czerwony. Odwróciłem obraz w pionie, żeby oś Y rosła
+            w górę jak na wykresie.
+          </p>
+          <p>
+            Została kompilacja. Zaraz, przecież mam trzy pliki. Czemu w poleceniu są tylko dwa?
+          </p>
+          <pre><code class="language-bash">xcrun clang++ -std=c++17 main.cpp tgaimage.cpp -o renderer</code></pre>
+          <p>
+            A no tak, <code>tgaimage.h</code> dołączyłem już na samej górze przez
+            <code>#include</code>. Uruchomiłem program, otworzyłem plik
+            <code>output.tga</code> i jest! Trochę poniżej środka, jakby ktoś szukał.
+          </p>
+          <figure>
+            <img src="projekty/silnik-3d/pierwszy-piksel.png" width="100" height="100"
+                 alt="Jeden czerwony piksel nieco poniżej środka czarnego kwadratu.">
+            <figcaption>Pierwszy obraz · 100 × 100 px</figcaption>
+          </figure>
+          <p>
+            A do tych dwóch plików, które zostawiłem sobie na koniec,
+            <a href="projekty/silnik-3d/index.html#tga">wróciłem dwa dni później</a>.
+          </p>
+          <p><a href="https://github.com/Filip350/3d_renderer/blob/34d39ddc26b287f762a7734bf8c1fdae7a54bf57/main.cpp">Kod pierwszego programu</a></p>
+        </article>
+        <hr>
+        <article>
+          <h3 id="linie">2026-12-14 — Ile podejść potrzeba, żeby narysować kreskę?</h3>
+          <p>
+            U mnie pięć. Na początek w kursie TinyRenderer narysowałem jeden piksel.
+            Teraz pora na linię. Pomyślałem, że wystarczy powtórzyć to samo w pętli.
+            Pod koniec dnia z tych kresek wyszła cała głowa.
+          </p>
+          <p>
+            W pierwszej próbie przesuwałem się co 1% długości odcinka.
+            Na poziomej linii o długości 300 pikseli koloruję co trzeci.
+            Przy 30 pikselach kilka razy trafiam w ten sam. No dobra, już widzę problem.
+          </p>
+          <p>
+            W drugiej wersji szedłem po jednym pikselu w prawo. Dla każdej pozycji
+            <code>x</code> liczyłem, jaką część drogi już przeszedłem (<code>t</code>),
+            a z tego, na jakiej wysokości postawić piksel (<code>y</code>).
+          </p>
+          <pre><code class="language-cpp">for (int x = x0; x &lt;= x1; x++) {
+  float t = (x - x0) / (float)(x1 - x0);
+  int y = y0 + (y1 - y0) * t;
+  image.set(x, y, color);
+}</code></pre>
+          <p>
+            Po co ten drugi <code>float</code>, skoro wynik i tak może być ułamkiem?
+            Okazuje się, że w C++ przy <code>float t = 1 / 4</code> najpierw
+            dzielę dwie liczby całkowite. Zanim wynik trafi do <code>t</code>,
+            z mojej ćwiartki zostaje równe zero. Dlatego zmieniam typ jednej
+            z liczb <em>przed</em> dzieleniem.
+          </p>
+          <h4>A jak linia idzie bardziej w górę niż w prawo?</h4>
+          <p>
+            Jeden krok w prawo, trzy w górę. No i znowu dziury.
+            Dopisałbym drugą pętlę, która idzie po jednym pikselu w górę.
+            Autor kursu TinyRenderer zamienił miejscami osie X i Y. Uznałem,
+            że trochę kombinuje.
+          </p>
+          <p>
+            A potem przyszło mi narysować linię od prawej do lewej. Przecież
+            wystarczy zamienić końce miejscami. I wtedy załapałem, po co ta
+            zamiana osi. Mogę tak przygotować każdy odcinek, żeby pasował do
+            jednej pętli. Dla stromej linii (<code>steep</code>) przy zapisie
+            piksela po prostu zamieniam współrzędne z powrotem.
+          </p>
+          <pre><code class="language-cpp">if (steep) {
+  image.set(y, x, color);
+} else {
+  image.set(x, y, color);
+}</code></pre>
+          <figure>
+            <img src="projekty/silnik-3d/trzy-linie.png" width="100" height="100"
+                 alt="Biała linia wznosi się łagodnie, czerwona stromo, a zielona biegnie od prawego końca białej do góry w lewo.">
+            <figcaption>Trzecia próba. Trzy linie, jedna pętla.</figcaption>
+          </figure>
+          <h4>No to teraz przyspieszę program</h4>
+          <p>
+            Pierwszy pomiar dał mi 0,008 s. Dużo się dowiedziałem.
+            Doszedłem więc do miliona losowych linii na obrazie 1000 × 1000 px.
+            Na MacBooku z M1 mierzyłem czas całego programu bez optymalizacji
+            kompilatora (<code>-O0</code>) i po ich włączeniu (<code>-O3</code>).
+          </p>
+          <p>
+            W czwartej próbie zamiast wyliczać wysokość każdego punktu,
+            sumowałem odchylenie od linii. Gdy przekroczyło pół piksela,
+            zmieniałem rząd. W piątej próbowałem pozbyć się ułamków.
+          </p>
+          <table>
+            <caption>Czas wykonania programu dla miliona linii</caption>
+            <thead>
+              <tr><th scope="col">Wersja</th><th scope="col">-O0</th><th scope="col">-O3</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">3. Wyliczanie wysokości</th><td>4,88 s</td><td>2,25 s</td></tr>
+              <tr><th scope="row">4. Sumowanie odchylenia</th><td>5,41 s</td><td>2,40 s</td></tr>
+              <tr><th scope="row">5. Próba usunięcia ułamków</th><td>brak pomiaru</td><td>2,61 s</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Kompilator zszedł z 4,88 do 2,25 s. Potem za optymalizację
+            zabrałem się ja i zrobiło się 2,40 s, a potem 2,61 s. Pięknie.
+          </p>
+          <p>
+            To pojedyncze pomiary z losowymi odcinkami. Nie ustaliłem, skąd różnica.
+            W <a href="https://github.com/Filip350/3d_renderer/blob/afe0ebf9cb0b8ffccf33a678b465df5cb7412b6a/main.cpp">piątej wersji</a>
+            zmieniłem skalę odchylenia, ale zostawiłem stary próg 0,5.
+            Ten ostatni wynik dotyczy więc niedokończonej próby.
+          </p>
+          <p>
+            A co przez ten czas robił procesor? W
+            <a href="https://github.com/Filip350/3d_renderer/blob/7347efa702d1938b9418e067d0169ac40034a34e/main.cpp">teście trzeciej wersji</a>
+            z <code>-O3</code> narzędzie <code>sample</code> w około 78% próbek
+            pokazało ustawianie koloru pikseli lub kopiowanie danych w pamięci.
+          </p>
+          <h4>Dobra, a skąd ta głowa?</h4>
+          <p>
+            Z kursu wziąłem model głowy, kod do jego wczytania i obsługę wektorów.
+            W pliku OBJ są punkty w przestrzeni i informacja, które z nich
+            połączyć w trójkąty. Pominąłem głębokość. Zostały mi X i Y,
+            tyle że w modelu mam liczby od −1 do 1, a na obrazku 1000 pikseli
+            w każdym kierunku.
+          </p>
+          <p>
+            Tak przeliczyłem pozycję pierwszego końca krawędzi. Dla X równego
+            zero wychodzi 500, czyli środek obrazu.
+          </p>
+          <pre><code class="language-cpp">int x0 = (v0.x + 1.) * width / 2.;
+int y0 = (v0.y + 1.) * height / 2.;</code></pre>
+          <p>
+            To samo zrobiłem z drugim końcem. I tu wreszcie przydała się moja
+            kreska. Trzy wywołania <code>line()</code> na trójkąt i wyszło to.
+          </p>
+          <figure>
+            <img src="projekty/silnik-3d/silnik-3d.png" width="440"
+                 alt="Głowa widziana z przodu, złożona z białych trójkątów na czarnym tle.">
+            <figcaption>Pierwszy model w widoku siatkowym · 1000 × 1000 px</figcaption>
+          </figure>
+          <p><a href="https://github.com/Filip350/3d_renderer/blob/52619b188447d06721e6cd0a0262a937cbf6900c/main.cpp">Kod pierwszego renderu modelu</a></p>
+        </article>
+        <hr>
+        <article>
+          <h3 id="tga">2026-12-15 — Miało być 18 bajtów. Skąd mi się wzięło 20?</h3>
+          <p>
+            Jak zaczynałem pisać silnik 3D, wziąłem z kursu dwa gotowe pliki
+            do obsługi obrazów TGA. Miałem je rozgryźć na sam koniec.
+            No i proszę, już trzeci dzień projektu.
+          </p>
+          <p>
+            Obraz 100 × 100 i obraz 200 × 50 mają po 10 000 pikseli.
+            Skąd program wie, po którym zacząć nowy rząd?
+          </p>
+          <p>
+            Wymiary są zapisane w pierwszych 18 bajtach pliku, czyli w nagłówku.
+            W <code>tgaimage.h</code> autor kursu zebrał jego pola w jednej
+            strukturze. Dodaję ich rozmiary, wychodzi 18 bajtów. Na moim Macu
+            cała struktura domyślnie zajęłaby 20.
+          </p>
+          <h4>Gdzie się chowają dodatkowe bajty?</h4>
+          <p>
+            Rozpisałem sobie prostszy przykład. Dwa pola po jednym bajcie
+            (<code>a</code> i <code>c</code>), a między nimi czterobajtowa liczba
+            <code>b</code>. Razem sześć bajtów. Wyszło dwanaście.
+            Idzie mi coraz lepiej.
+          </p>
+          <figure>
+            <img src="projekty/silnik-3d/standardowy_alignment.png" width="520"
+                 alt="Pole a zajmuje bajt 0, b zajmuje bajty od 4 do 7, a c bajt 8. Trzy wolne bajty są przed b i trzy na końcu.">
+            <figcaption>Domyślny układ w pamięci. Kreski oznaczają wolne miejsce.</figcaption>
+          </figure>
+          <p>
+            Na moim komputerze liczba typu <code>int</code> domyślnie zaczyna się
+            pod adresem podzielnym przez cztery. Stąd przerwa przed <code>b</code>.
+            Ta na końcu pozwala ułożyć kolejną taką strukturę tuż obok.
+            To się nazywa wyrównanie pamięci.
+          </p>
+          <p>
+            W pliku TGA tych przerw nie ma. Przed definicją nagłówka autor
+            wstawił więc <code>#pragma pack(push, 1)</code>. Tak to samo
+            ustawienie działa na moje trzy pola.
+          </p>
+          <figure>
+            <img src="projekty/silnik-3d/alignment_1bajt.png" width="520"
+                 alt="Pole a zajmuje bajt 0, b zajmuje bajty od 1 do 4, a c bajt 5. Nie ma przerw.">
+            <figcaption>Po zmianie wyrównania całość zajmuje sześć bajtów. Sama liczba b nadal zajmuje cztery.</figcaption>
+          </figure>
+          <p>
+            Dopiero przy odczycie pliku w <code>tgaimage.cpp</code> zobaczyłem,
+            co by mi zepsuły te dwa dodatkowe bajty.
+          </p>
+          <pre><code class="language-cpp">TGA_Header header;
+in.read((char *)&amp;header, sizeof(header));</code></pre>
+          <p>
+            <code>sizeof(header)</code> mówi, ile bajtów pobrać z pliku.
+            Gdyby wyszło 20, program przeczytałby o dwa bajty za dużo i szukałby
+            wymiarów obrazu w złym miejscu. Z ustawieniem z kursu wychodzi 18.
+          </p>
+          <h4>Skąd się wzięło czarne tło?</h4>
+          <p>
+            W nagłówku mojego pierwszego obrazu jest 100 × 100 pikseli
+            i 24 bity, czyli trzy bajty na piksel. Sam ustawiłem kolor tylko
+            jednego. Kto pomalował pozostałe 9999 na czarno? Znalazłem winowajcę
+            w kodzie, który tworzy obraz.
+          </p>
+          <pre><code class="language-cpp">unsigned long nbytes = width * height * bytespp;
+data = new unsigned char[nbytes];
+memset(data, 0, nbytes);</code></pre>
+          <p>
+            <code>new</code> rezerwuje 100 × 100 × 3, czyli 30 000 bajtów.
+            Dopiero <code>memset</code> wpisuje wszędzie zera. Zero czerwieni,
+            zieleni i błękitu daje czerń. Tym razem jestem pewien.
+          </p>
+          <p>
+            A co, jeśli skopiuję tylko adres tej pamięci? Zmienię piksel
+            w kopii i zmieni się też w oryginale. Dlatego w kodzie z kursu
+            kopia dostaje własną tablicę. Przy nadpisywaniu obrazu trzeba
+            jeszcze zwolnić poprzednią, a przy usuwaniu obrazu posprzątać
+            po sobie. Tak trafiłem na zasadę trzech w C++.
+          </p>
+          <p>
+            Wiem już, jak program ustala długość rzędu i skąd bierze się czarne tło.
+            Do rozgryzienia zostało mi, jak z pojedynczych bitów nagłówka odczytać,
+            czy pierwszy rząd obrazu jest na górze, czy na dole.
+          </p>
+          <p>
+            <a href="https://github.com/Filip350/3d_renderer/blob/8b6915cf2ac00a630074637c64c1280485896b05/tgaimage.h">Definicja nagłówka TGA</a> ·
+            <a href="https://github.com/Filip350/3d_renderer/blob/8b6915cf2ac00a630074637c64c1280485896b05/tgaimage.cpp">Kod obsługi obrazów</a>
+          </p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

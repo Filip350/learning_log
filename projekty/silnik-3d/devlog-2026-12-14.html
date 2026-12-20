@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>2026-12-14 — Od rysowania odcinka do pierwszego modelu 3D – Silnik grafiki 3D – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do projektu">
+        <a href="projekty/silnik-3d/index.html#linie">← Silnik grafiki 3D · Devlog</a>
+      </nav>
+      <article>
+        <h2 id="linie">2026-12-14 — Od rysowania odcinka do pierwszego modelu 3D</h2>
+        <p>
+          Skoro potrafię już ustawić kolor pojedynczego piksela, mogę zacząć budować bardziej złożone
+          obiekty. Na początek odcinek. Pomyślałem, że wystarczy pętla <code>for</code> i po sprawie. No i
+          tak zacząłem pierwsze z pięciu podejść do narysowania kreski. Jak przedstawić matematyczny
+          odcinek za pomocą skończonej liczby pikseli?
+        </p>
+        <h3>Pierwsze trzy wersje algorytmu</h3>
+        <p>
+          W pierwszej wersji przesuwałem się od jednego końca odcinka do drugiego, zwiększając parametr
+          położenia o 0,01. Problem tej metody polega na tym, że liczba próbek pozostaje prawie taka sama
+          niezależnie od długości odcinka.
+        </p>
+        <p>
+          Na poziomej linii o długości 300 pikseli koloruję co trzeci piksel.
+          Na krótkiej kilka razy trafiam w ten sam. Chciałem narysować linię ciągłą,
+          a przy okazji zaimplementowałem przerywaną. Długość kroku muszę dobrać
+          do liczby pikseli, które mam do pokonania.
+        </p>
+        <p>
+          W drugiej wersji przesuwam się więc po osi X, zawsze o jeden piksel. Dla każdej współrzędnej X
+          wyznaczam parametr <code>t</code>, określający, jaką część odcinka już przeszedłem, a następnie
+          obliczam odpowiadającą mu współrzędną Y.
+        </p>
+        <pre><code class="language-cpp">for (int x = x0; x &lt;= x1; x++) {
+  float t = (x - x0) / (float)(x1 - x0);
+  int y = y0 + (y1 - y0) * t;
+  image.set(x, y, color);
+}</code></pre>
+        <p>
+          To interpolacja liniowa. Kiedy <code>t</code> przyjmuje wartość 0, jestem na początku odcinka, a
+          kiedy 1 — na końcu. Pośrednie wartości opisują położenie pomiędzy nimi. Na końcu i tak muszę
+          zamienić Y na całkowitą współrzędną piksela.
+        </p>
+        <p>
+          Po co mi w tej linijce drugi <code>float</code>, skoro samo <code>t</code> już jest typu
+          <code>float</code>? Zadeklarowanie zmiennej wynikowej jako <code>float</code> nie oznacza, że
+          operacja dzielenia zostanie wykonana na liczbach zmiennoprzecinkowych. Jeżeli podzielę dwie
+          liczby całkowite, stracę część ułamkową wyniku, zanim trafi on do zmiennej. Dlatego rzutuję jeden
+          z operandów na <code>float</code> jeszcze przed wykonaniem dzielenia.
+        </p>
+        <p>
+          Druga wersja rozwiązywała problem dla odcinków, których zmiana współrzędnej X jest większa niż
+          zmiana Y. Jednak przy stromym nachyleniu nadal pojawiały się luki. Przesuwając się o jeden piksel
+          w poziomie, mogę przeskoczyć kilka w pionie.
+        </p>
+        <p>
+          Ja bym tu dopisał drugą pętlę. Autor TinyRenderera zamienia miejscami
+          osie X i Y, kiedy odcinek jest wyższy niż szerszy. Pomyślałem, że trochę
+          kombinuje. Po chwili dotarło do mnie, że to ja właśnie miałem napisać
+          drugi raz prawie ten sam kod. Po zamianie osi ta sama pętla idzie
+          wzdłuż dłuższego wymiaru odcinka.
+        </p>
+        <p>
+          Uporządkowanie końców odcinka tak, żeby współrzędna początkowa była mniejsza od końcowej,
+          rozwiązuje z kolei przypadek rysowania w odwrotnym kierunku. Przy zapisie piksela muszę jedynie
+          pamiętać, czy wcześniej zamieniłem osie.
+        </p>
+        <pre><code class="language-cpp">if (steep) {
+  image.set(y, x, color);
+} else {
+  image.set(x, y, color);
+}</code></pre>
+        <p>
+          W trzeciej wersji mam więc jedną pętlę obsługującą różne nachylenia i kierunki odcinków. To było
+          dla mnie dużo ciekawsze niż samo narysowanie kreski — sprowadzenie kilku pozornie różnych
+          problemów do wspólnego przypadku, zamiast rozbudowywania kodu o osobne implementacje.
+        </p>
+        <figure>
+          <img src="projekty/silnik-3d/trzy-linie.png" width="100" height="100"
+               alt="Biała linia wznosi się łagodnie, czerwona stromo, a zielona biegnie od prawego końca białej do góry w lewo.">
+          <figcaption>Test trzeciej wersji · trzy odcinki o różnych nachyleniach i kierunkach.</figcaption>
+        </figure>
+        <h3>Optymalizacja algorytmu i pierwszy benchmark</h3>
+        <p>
+          Chciałem sprawdzić, czy mogę przyspieszyć rysowanie odcinków. Dotychczas dla każdego piksela
+          wyznaczałem położenie na linii od nowa, wykonując między innymi dzielenie i mnożenie.
+        </p>
+        <p>
+          W czwartej wersji zmieniam sposób myślenia o problemie. Nie potrzebuję za każdym razem znać
+          dokładnego położenia punktu na matematycznej prostej. Wystarczy mi wiedzieć, o ile aktualny
+          piksel odbiega od tej prostej i kiedy powinienem przejść do sąsiedniego wiersza. Sumuję więc błąd
+          w kolejnych iteracjach, a gdy przekroczy połowę piksela, koryguję pozycję.
+        </p>
+        <p>
+          W piątej wersji próbowałem dodatkowo zrezygnować z obliczeń zmiennoprzecinkowych poprzez
+          odpowiednie przeskalowanie błędu. Okazało się później, że zmieniłem jego skalę, ale pozostawiłem
+          poprzedni próg 0,5. Nie była to więc jeszcze poprawna, równoważna wersja algorytmu, lecz
+          niedokończona próba.
+        </p>
+        <p>
+          Pierwszy pomiar dał mi 0,008 s. Dużo się dowiedziałem. Zwiększyłem obciążenie do miliona losowych
+          odcinków na obrazie 1000 × 1000 pikseli. Na MacBooku z M1 zmierzyłem czas wykonania całego
+          programu przy wyłączonych i włączonych optymalizacjach kompilatora.
+        </p>
+        <table>
+          <caption>Czas wykonania programu dla miliona losowych odcinków</caption>
+          <thead>
+            <tr><th scope="col">Wersja</th><th scope="col">-O0</th><th scope="col">-O3</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">3. Interpolacja współrzędnej Y</th><td>4,88 s</td><td>2,25 s</td></tr>
+            <tr><th scope="row">4. Sumowanie błędu</th><td>5,41 s</td><td>2,40 s</td></tr>
+            <tr><th scope="row">5. Próba pozbycia się obliczeń zmiennoprzecinkowych</th><td>Brak pomiaru</td><td>2,61 s</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Największą różnicę w tych pomiarach przyniosła sama zmiana flagi kompilatora z <code>-O0</code>
+          na <code>-O3</code>. W trzeciej wersji czas spadł o około 54%, do 2,25 s. Potem za optymalizację
+          zabrałem się ja i zrobiło się 2,40 s, a potem 2,61 s. Najlepszy czas
+          wykręciliśmy z kompilatorem, kiedy mu nie przeszkadzałem.
+        </p>
+        <p>
+          Nie oznacza to jeszcze, że czwarty algorytm jest z definicji wolniejszy od trzeciego. Mierzyłem
+          wykonanie całego programu, przeprowadziłem pojedyncze pomiary z losowymi odcinkami, a piąta
+          wersja miała błąd. Nie ustaliłem, ile z otrzymanego czasu wynikało z samego obliczania
+          współrzędnych.
+        </p>
+        <p>
+          Zacząłem więc przyglądać się temu, co rzeczywiście robi program podczas wykonania. W teście
+          trzeciej wersji z <code>-O3</code> użyłem narzędzia <code>sample</code>. Około 78% próbek
+          wskazywało na ustawianie koloru pikseli lub kopiowanie danych w pamięci. Jeśli program spędza
+          sporą część czasu na zapisywaniu pikseli, przyspieszenie samych obliczeń może niewiele zmienić.
+          Sam profil jeszcze tego nie rozstrzyga, ale daje mi kierunek do dalszego sprawdzania.
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/3d_renderer/blob/7347efa702d1938b9418e067d0169ac40034a34e/main.cpp">Trzecia wersja i test</a>
+          ·
+          <a href="https://github.com/Filip350/3d_renderer/blob/afe0ebf9cb0b8ffccf33a678b465df5cb7412b6a/main.cpp">Piąta wersja</a>
+        </p>
+        <h3>Pierwszy render modelu 3D</h3>
+        <p>
+          Mając algorytm rysowania odcinków, mogłem go w końcu wykorzystać do czegoś większego. Z
+          materiałów kursu wziąłem model głowy w formacie OBJ, kod do jego wczytania oraz obsługę wektorów.
+        </p>
+        <p>
+          Model 3D można w tym przypadku opisać jako zbiór wierzchołków w przestrzeni oraz ścian
+          określających, które wierzchołki należy ze sobą połączyć. Żeby narysować jego siatkę, muszę
+          przekształcić trójwymiarowe współrzędne w pozycje na dwuwymiarowym obrazie.
+        </p>
+        <p>
+          Na tym etapie pomijam współrzędną Z. Zostają mi X i Y. Współrzędne w modelu są zapisane w innym
+          zakresie niż pozycje pikseli na ekranie, dlatego przeliczam je z przedziału od −1 do 1 na
+          współrzędne obrazu.
+        </p>
+        <pre><code class="language-cpp">int x0 = (v0.x + 1.) * width / 2.;
+int y0 = (v0.y + 1.) * height / 2.;</code></pre>
+        <p>
+          Dodanie jedynki przesuwa zakres z [−1, 1] na [0, 2], dzielenie przez dwa sprowadza go do [0, 1],
+          a przemnożenie przez wymiar obrazu skaluje współrzędne. Dla X równego zero i obrazu o szerokości
+          1000 pikseli otrzymuję pozycję 500. A dla X równego 1 wychodzi mi 1000.
+          Brzmi dobrze, dopóki nie przypomnę sobie, że zacząłem liczyć od zera.
+          Ostatni piksel ma numer 999. Mój przypadek brzegowy wylądował
+          dokładnie jeden piksel za brzegiem.
+        </p>
+        <p>
+          Dla każdej ściany modelu pobieram współrzędne jej wierzchołków, przeliczam je na współrzędne
+          obrazu i za pomocą <code>line()</code> rysuję trzy krawędzie trójkąta.
+        </p>
+        <figure>
+          <img src="projekty/silnik-3d/silnik-3d.png" width="440"
+               alt="Głowa widziana z przodu, złożona z białych trójkątów na czarnym tle.">
+          <figcaption>Pierwszy model w widoku siatkowym · 1000 × 1000 px</figcaption>
+        </figure>
+        <p>
+          W ten sposób z algorytmu rysowania pojedynczego odcinka otrzymałem pierwszy obraz rzeczywistego
+          modelu 3D. Na razie widać samą siatkę. Nie wypełniam ścian, nie ustalam widoczności na podstawie
+          głębokości i nie obliczam oświetlenia. Mimo to widzę już znacznie lepiej, jak proste operacje na
+          pikselach mogą składać się na cały renderer.
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/3d_renderer/blob/52619b188447d06721e6cd0a0262a937cbf6900c/main.cpp">Kod pierwszego renderu modelu</a>
+        </p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po wpisach">
+        <a rel="prev" href="projekty/silnik-3d/devlog-2026-12-13.html">← Poprzedni wpis</a>
+        · <a href="projekty/silnik-3d/index.html#linie">Wróć do devloga</a>
+        · <a rel="next" href="projekty/silnik-3d/devlog-2026-12-15.html">Następny wpis →</a>
+      </nav>
+    </main>
+  </body>
+</html>

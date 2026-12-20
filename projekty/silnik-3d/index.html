@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Silnik grafiki 3D – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main>
+      <article>
+        <h2>Silnik grafiki 3D</h2>
+        <p>
+          Do napisania silnika graficznego, który wyświetli model 3D, podchodziłem już
+          dwa razy. Za pierwszym razem wybrałem Pythona, bo dobrze go znałem.
+          Chciałem część napisać sam, a przy reszcie skorzystać z pomocy AI.
+          Mój silnik działał jednak trochę za wolno, więc za drugim razem
+          przesiadłem się na C. Tu też pomagało mi AI.
+        </p>
+        <p>
+          W C zaczęła mnie z kolei irytować prostota tego języka. Brakowało mi przede
+          wszystkim klas. A C++ pozwala pisać obiektowo i wyglądało na to, że jest
+          właściwie standardem przy tworzeniu silników graficznych. Do tego w wielu
+          firmach, do których chciałbym aplikować, liczy się dobra znajomość C++.
+          No dobra, to może czas się go nauczyć.
+        </p>
+        <p>
+          I wtedy trafiłem na kurs TinyRenderer. Silnik grafiki 3D od zera?
+          W języku, którego jeszcze nie znam? O kurde, to będzie trudne.
+          Jeszcze będę musiał sam sobie
+          wytłumaczyć, jak to wszystko działa. I właśnie to mi się spodobało.
+        </p>
+        <p>
+          <strong>Źródła:</strong>
+          <a href="https://github.com/ssloy/tinyrenderer/wiki">TinyRenderer</a> ·
+          <a href="https://gfxcourses.stanford.edu/cs248a/winter26/">Stanford CS248A</a> ·
+          <a href="https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/">MIT 6.837</a>
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/3d_renderer">GitHub</a> ·
+          <a href="projekty/silnik-3d/index.html#devlog">Devlog</a>
+        </p>
+        <h3>Plan projektu według kursu</h3>
+        <ol>
+          <li>Narysować siatkę modelu za pomocą algorytmu Bresenhama.</li>
+          <li>Wypełnić trójkąty i odrzucić ściany zwrócone tyłem do kamery.</li>
+          <li>Użyć bufora głębokości, żeby dla każdego piksela wybrać najbliższy fragment modelu.</li>
+          <li>Wprowadzić rzut perspektywiczny i możliwość zmiany położenia kamery.</li>
+          <li>Napisać shadery odpowiedzialne za tekstury i oświetlenie, a potem dodać mapy normalnych.</li>
+          <li>Dodać mapy cieni i okluzję otoczenia, żeby przyciemnić zagłębienia modelu.</li>
+          <li>Na koniec porównać własny renderer z aplikacją korzystającą z OpenGL i GLSL.</li>
+        </ol>
+      </article>
+      <hr>
+      <section id="devlog">
+        <h2>Devlog</h2>
+        <article>
+          <h3 id="pierwszy-piksel">2026-12-13 — Pierwszy piksel i podstawy C++</h3>
+          <p>
+            Trafiłem na <a href="https://github.com/ssloy/tinyrenderer/wiki">TinyRenderer</a>, kurs, w którym
+            od podstaw powstaje renderer 3D. Postanowiłem przerobić go w C++, bez OpenGL. Zależy mi nie tylko
+            na tym, żeby coś pojawiło się na ekranie, ale przede wszystkim na zrozumieniu, jak powstaje obraz
+            i co robi każda linijka kodu, którą sam piszę.
+          </p>
+          <p>
+            Na razie mam trochę bardziej podstawowy problem. Chcę napisać silnik 3D, a utknąłem na kolorze
+            białym.
+          </p>
+          <p>
+            Pierwsze zadanie polegało na utworzeniu obrazu o wymiarach 100 × 100 pikseli i zapisaniu go do
+            pliku TGA z jednym czerwonym pikselem.
+          </p>
+          <p>
+            Plików <code>tgaimage.h</code> i <code>tgaimage.cpp</code> odpowiedzialnych za obsługę obrazów
+            nie pisałem sam — skorzystałem z kodu… <a href="projekty/silnik-3d/devlog-2026-12-13.html" aria-label="Zobacz więcej — 2026-12-13 — Pierwszy piksel i podstawy C++">zobacz więcej</a>
+          </p>
+        </article>
+        <hr>
+        <article>
+          <h3 id="linie">2026-12-14 — Od rysowania odcinka do pierwszego modelu 3D</h3>
+          <p>
+            Skoro potrafię już ustawić kolor pojedynczego piksela, mogę zacząć budować bardziej złożone
+            obiekty. Na początek odcinek. Pomyślałem, że wystarczy pętla <code>for</code> i po sprawie. No i
+            tak zacząłem pierwsze z pięciu podejść do narysowania kreski. Jak przedstawić matematyczny
+            odcinek za pomocą skończonej liczby pikseli?
+          </p>
+          <p>
+            W pierwszej wersji przesuwałem się od jednego końca odcinka do drugiego, zwiększając parametr
+            położenia o 0,01. Problem tej metody polega na tym, że liczba próbek pozostaje prawie taka sama
+            niezależnie od długości odcinka.
+          </p>
+          <p>
+            Na poziomej linii o długości 300 pikseli koloruję co trzeci piksel.
+            Na krótkiej kilka razy trafiam w ten sam. Chciałem narysować linię ciągłą… <a href="projekty/silnik-3d/devlog-2026-12-14.html" aria-label="Zobacz więcej — 2026-12-14 — Od rysowania odcinka do pierwszego modelu 3D">zobacz więcej</a>
+          </p>
+        </article>
+        <hr>
+        <article>
+          <h3 id="tga">2026-12-15 — Jak obraz jest zapisany w pliku i przechowywany w pamięci?</h3>
+          <p>
+            Wróciłem do <code>tgaimage.h</code> i <code>tgaimage.cpp</code>. Przez pierwsze dwa dni
+            korzystałem z nich jako z gotowego mechanizmu do tworzenia i zapisywania obrazów. Teraz chciałem
+            się dowiedzieć, co właściwie dzieje się pod spodem.
+          </p>
+          <p>
+            Najbardziej interesowało mnie, jak wygląda plik TGA i jak program przechowuje obraz w pamięci.
+            Miałem to sobie zostawić na sam koniec projektu. Wytrzymałem dwa dni.
+          </p>
+          <p>
+            Obraz 100 × 100 i obraz 200 × 50 składają się z tej samej liczby pikseli. Same dane kolorów nie
+            wystarczą więc do odtworzenia obrazu — trzeba jeszcze znać jego wymiary, głębię kolorów i inne
+            informacje opisujące format danych.
+          </p>
+          <p>
+            W pliku TGA znajdują się… <a href="projekty/silnik-3d/devlog-2026-12-15.html" aria-label="Zobacz więcej — 2026-12-15 — Jak obraz jest zapisany w pliku i przechowywany w pamięci?">zobacz więcej</a>
+          </p>
+        </article>
+        <hr>
+        <article>
+          <h3 id="tiny-pixel-drawer">2026-12-16 — A umiem to napisać bez tutoriala i AI?</h3>
+          <p>
+            Patrzę na głowę 3D, którą udało mi się wyrenderować z kursem TinyRenderer,
+            i zastanawiam się, czy to wszystko trochę nie ściema. Jak czytam kod
+            i ktoś mi tłumaczy, co się w nim dzieje, to przecież wszystko jest jasne.
+            Otwieram pusty plik i nagle brakuje mi w nim jednej rzeczy. Całego kodu,
+            który przed chwilą tak świetnie rozumiałem.
+          </p>
+          <p>
+            Założyłem więc osobny projekt <code>tiny_pixel_drawer</code>. Bez tutoriala
+            i bez AI. Na początek wróciłem do pierwszego zadania z kursu, czyli zapisania
+            obrazka z jednym pikselem. Tym razem musiałem też sam napisać obsługę pliku
+            TGA, którą poprzednio dostałem od autora.
+          </p>
+          <p>
+            W kursie podawałem współrzędne i… <a href="projekty/silnik-3d/devlog-2026-12-16.html" aria-label="Zobacz więcej — 2026-12-16 — A umiem to napisać bez tutoriala i AI?">zobacz więcej</a>
+          </p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,124 @@
 body{
-  margin-left: 140px;
-  margin-right: 140px;
-  margin-top: 60px;
+  margin-left: 240px;
+  margin-right: 240px;
+  margin-top: 30px;
+  padding: 0 16px;
+  max-width: 880px;
+  line-height: 1.46;
+  font-size: 16px;
+}
+
+h1 { margin-bottom: 0; }
+header p { margin: .25em 0 .75em; }
+nav { margin-bottom: .75em; line-height: 1.8; }
+hr { border: 0; border-top: 1px solid #999; }
+a { color: #0000ee; text-decoration: underline; }
+a:visited { color: #551a8b; }
+a[aria-current="page"] {
+  color: black;
+  font-weight: bold;
+  text-decoration: none;
+}
+h2 { margin-top: 1.25em; }
+h3 { margin-bottom: .45em; }
+li { margin: .3em 0; }
+
+.small, small, .note-meta { color: #555; font-size: .9rem; }
+.note-list { padding-left: 1.2em; }
+.note-body { overflow-wrap: anywhere; line-height: 1.55; }
+.note-body img, figure img {
+  max-width: 100%;
+  height: auto;
+}
+figure { margin: 1em 0; }
+figcaption { color: #555; font-size: .9rem; }
+
+.figure-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2em;
+}
+
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td {
+  padding: .5em .55em;
+  border-bottom: 1px solid #c9c9c9;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+th { border-bottom-color: #777; }
+td small { display: block; margin-top: 3px; }
+
+pre, code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: .875em;
+}
+
+code { color: #663b87; }
+pre {
+  overflow-x: auto;
+  padding: .85em 1em;
+  background: #f6f8fa;
+  border: 1px solid #d8dee4;
+  border-radius: 6px;
+  tab-size: 4;
+}
+pre code { font-size: inherit; color: #24292f; }
+
+/* Prism */
+.token.comment { color: #576574; font-style: italic; }
+.token.keyword, .token.directive, .token.operator { color: #b42340; }
+.token.function, .token.class-name { color: #6f42c1; }
+.token.number, .token.boolean, .token.constant, .token.variable { color: #0550ae; }
+.token.string, .token.char { color: #096644; }
+.token.punctuation { color: #475569; }
+.language-bash { color: #095e57; }
+
+details { margin: 1em 0; }
+summary { cursor: pointer; }
+
+figure {
+  margin: 1em 0;
+}
+
+figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+figcaption {
+  color: #555;
+  font-size: .9rem;
+}
+
+@media (min-width: 601px) and (max-width: 1112px) {
+  body:has(#devlog) {
+    margin-inline: max(0px, (100% - 632px) / 2);
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    margin: 10px auto;
+    padding: 0 12px;
+  }
+}
+
+#devlog {
+  max-width: 75ch;
+  line-height: 1.5;
+}
+
+#devlog table {
+  border-collapse: collapse;
+}
+
+#devlog caption {
+  text-align: left;
+}
+
+#devlog th, #devlog td {
+  text-align: left;
+  padding: .4em;
+  border-bottom: 1px solid #ccc;
 }

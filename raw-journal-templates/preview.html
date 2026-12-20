@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raw journal – 50 template'ów</title>
+  <style>
+/* Wspólny styl. Celowo bez resetu CSS, własnych fontów i bibliotek. */
+html {
+  background: white;
+  color: black;
+}
+
+body {
+  margin: 24px auto;
+  padding: 0 16px;
+  max-width: 880px;
+  line-height: 1.46;
+  font-size: 16px;
+}
+
+h1 { margin-bottom: 0; }
+header p { margin: .25em 0 .75em; }
+nav { margin-bottom: .75em; line-height: 1.8; }
+hr { border: 0; border-top: 1px solid #999; }
+a { color: #0000ee; text-decoration: underline; }
+a:visited { color: #551a8b; }
+a[aria-current="page"] {
+  color: black;
+  font-weight: bold;
+  text-decoration: none;
+}
+h2 { margin-top: 1.25em; }
+h3 { margin-bottom: .45em; }
+li { margin: .3em 0; }
+
+.small, small, .note-meta { color: #555; font-size: .9rem; }
+.note-list { padding-left: 1.2em; }
+.note-body { overflow-wrap: anywhere; line-height: 1.55; }
+.note-body img, figure img {
+  max-width: 100%;
+  height: auto;
+}
+figure { margin: 1em 0; }
+figcaption { color: #555; font-size: .9rem; }
+
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td {
+  padding: .5em .55em;
+  border-bottom: 1px solid #c9c9c9;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+th { border-bottom-color: #777; }
+td small { display: block; margin-top: 3px; }
+
+pre {
+  overflow-x: auto;
+  background: #f5f5f5;
+  padding: .75em;
+  border: 1px solid #ddd;
+}
+code { font-family: monospace; }
+details { margin: 1em 0; }
+summary { cursor: pointer; }
+
+@media (max-width: 600px) {
+  body { margin: 10px auto; padding: 0 12px; }
+  th, td { padding: .45em .2em; }
+  nav { overflow-wrap: anywhere; }
+}
+
+/* Dodatkowe fragmenty (pozostała część stylu jest niezmieniona). */
+dl dt { margin-top: .65em; }
+dl dd { margin: .2em 0 .65em 1.4em; }
+.journal-quote { border-left: 2px solid #bbb; padding-left: 1em; }
+.journal-quote blockquote { margin: 0; }
+.journal-aside { border-left: 2px solid #999; padding: .15em 1em; margin: 1em 0; }
+.journal-aside p { margin: .55em 0; }
+.journal-checklist { list-style: none; padding-left: 0; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.table-scroll, .math-scroll { max-width: 100%; overflow-x: auto; }
+table caption { text-align: left; margin-bottom: .5em; font-weight: bold; }
+.figure-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; }
+.figure-pair figure { min-width: 0; }
+.figure-pair img { display: block; max-width: 100%; height: auto; }
+@media (max-width: 600px) {
+  .figure-pair { grid-template-columns: 1fr; gap: 0; }
+}
+
+</style>
+  <style>
+    /* Styl katalogu podglądowego, nie część właściwych template'ów. */
+    .preview-index { columns: 2; column-gap: 2em; }
+    .preview-index section { break-inside: avoid; }
+    .preview-index h3 { margin-top: .75em; }
+    .preview-group { margin-top: 3em; }
+    .preview-item { border-top: 1px solid #bbb; margin-top: 1.5em; padding-top: .75em; scroll-margin-top: 1em; }
+    .preview-caption { margin: 0 0 .75em; }
+    .preview-caption code { font-size: .9rem; }
+    .preview-image { border: 1px dashed #aaa; color: #555; padding: 2em .5em; text-align: center; }
+    @media (max-width: 600px) { .preview-index { columns: 1; } }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <h1>Raw journal — 50 template'ów</h1>
+    <p>Podgląd wszystkich niezależnych fragmentów. W docelowej stronie możesz użyć dowolnych z nich, nie tego katalogu.</p>
+  </header>
+  <hr>
+  <main>
+    <nav class="preview-index" aria-label="Katalog template'ów">
+      <section><h3>Struktura i nawigacja (6)</h3><ul>
+        <li><a href="#template-header">Nagłówek</a></li>
+        <li><a href="#template-intro">Wstęp</a></li>
+        <li><a href="#template-footer">Stopka</a></li>
+        <li><a href="#template-breadcrumbs">Ścieżka powrotu</a></li>
+        <li><a href="#template-contents">Spis treści</a></li>
+        <li><a href="#template-archive">Archiwum</a></li>
+      </ul></section>
+      <section><h3>Wpisy i elementy treści (15)</h3><ul>
+        <li><a href="#template-notes-list">Lista notatek</a></li>
+        <li><a href="#template-note">Pojedyncza notatka</a></li>
+        <li><a href="#template-devlog">Devlog</a></li>
+        <li><a href="#template-image">Ilustracja</a></li>
+        <li><a href="#template-details">Zwijany fragment</a></li>
+        <li><a href="#template-definition-list">Słownik pojęć</a></li>
+        <li><a href="#template-quote">Cytat ze źródłem</a></li>
+        <li><a href="#template-aside">Dygresja / ważna uwaga</a></li>
+        <li><a href="#template-checklist">Lista do odhaczenia</a></li>
+        <li><a href="#template-ordered-steps">Instrukcja krok po kroku</a></li>
+        <li><a href="#template-comparison-table">Porównanie</a></li>
+        <li><a href="#template-data-table">Tabela danych</a></li>
+        <li><a href="#template-image-pair">Dwie ilustracje obok siebie</a></li>
+        <li><a href="#template-attachment-list">Pliki i załączniki</a></li>
+        <li><a href="#template-idea">Luźny pomysł</a></li>
+      </ul></section>
+      <section><h3>Nauka i materiały (9)</h3><ul>
+        <li><a href="#template-courses">Kursy</a></li>
+        <li><a href="#template-people">Wykładowcy</a></li>
+        <li><a href="#template-resources">Materiały</a></li>
+        <li><a href="#template-reading-notes">Notatka z książki</a></li>
+        <li><a href="#template-lecture-notes">Notatka z wykładu</a></li>
+        <li><a href="#template-exercise">Zadanie / ćwiczenie</a></li>
+        <li><a href="#template-question-log">Otwarte pytania</a></li>
+        <li><a href="#template-flashcards">Pytania do samosprawdzenia</a></li>
+        <li><a href="#template-paper-notes">Notatka z publikacji naukowej</a></li>
+      </ul></section>
+      <section><h3>Matematyka i algorytmy (5)</h3><ul>
+        <li><a href="#template-formula">Wzór matematyczny</a></li>
+        <li><a href="#template-proof">Dowód</a></li>
+        <li><a href="#template-derivation">Wyprowadzenie wzoru</a></li>
+        <li><a href="#template-algorithm">Opis algorytmu</a></li>
+        <li><a href="#template-complexity">Złożoność algorytmów</a></li>
+      </ul></section>
+      <section><h3>Programowanie i systemy (9)</h3><ul>
+        <li><a href="#template-code-block">Blok kodu</a></li>
+        <li><a href="#template-terminal-session">Sesja w terminalu</a></li>
+        <li><a href="#template-api-reference">Opis funkcji / API</a></li>
+        <li><a href="#template-bug-report">Dokumentacja błędu</a></li>
+        <li><a href="#template-debugging-session">Dziennik debugowania</a></li>
+        <li><a href="#template-test-case">Przypadek testowy</a></li>
+        <li><a href="#template-setup-guide">Konfiguracja środowiska</a></li>
+        <li><a href="#template-architecture">Notatka o architekturze</a></li>
+        <li><a href="#template-file-tree">Struktura katalogów</a></li>
+      </ul></section>
+      <section><h3>Eksperymenty i pomiary (2)</h3><ul>
+        <li><a href="#template-experiment">Eksperyment</a></li>
+        <li><a href="#template-benchmark">Benchmark</a></li>
+      </ul></section>
+      <section><h3>Projekty i dokumentacja (4)</h3><ul>
+        <li><a href="#template-projects">Projekty</a></li>
+        <li><a href="#template-decision-record">Decyzja techniczna (ADR)</a></li>
+        <li><a href="#template-changelog">Changelog projektu</a></li>
+        <li><a href="#template-retrospective">Podsumowanie / retrospektywa</a></li>
+      </ul></section>
+    </nav>
+    <section class="preview-group">
+      <h2>Struktura i nawigacja</h2>
+      <section class="preview-item" id="template-header" aria-label="Nagłówek">
+        <p class="preview-caption"><code>header.html</code> — Tytuł strony, krótki podpis i linki do sekcji.</p>
+        <header>
+          <h1>Notatnik</h1>
+          <p>Imię · Computer Science</p>
+          <nav aria-label="Nawigacja">
+            <a href="#">Start</a> |
+            <a href="#notes">Notatki</a> |
+            <a href="#courses">Kursy</a> |
+            <a href="#projects">Projekty</a> |
+            <a href="#people">Wykładowcy</a>
+          </nav>
+        </header>
+        <hr>
+      </section>
+      <section class="preview-item" id="template-intro" aria-label="Wstęp">
+        <p class="preview-caption"><code>intro.html</code> — Opcjonalne wprowadzenie.</p>
+        <section id="intro">
+          <h2>O notatniku</h2>
+          <p>Krótki opis, jeśli go potrzebujesz.</p>
+        </section>
+      </section>
+      <section class="preview-item" id="template-footer" aria-label="Stopka">
+        <p class="preview-caption"><code>footer.html</code> — Linki do portfolio i GitHuba.</p>
+        <hr>
+        <footer>
+          <p class="small">
+            <a href="#">Portfolio</a> · <a href="#">GitHub</a>
+          </p>
+        </footer>
+      </section>
+      <section class="preview-item" id="template-breadcrumbs" aria-label="Ścieżka powrotu">
+        <p class="preview-caption"><code>breadcrumbs.html</code> — Nawigacja po zagnieżdżonych stronach.</p>
+        <nav aria-label="Ścieżka nawigacji">
+          <a href="#">Start</a> /
+          <a href="#">Kategoria</a> /
+          <span aria-current="page">Bieżąca strona</span>
+        </nav>
+      </section>
+      <section class="preview-item" id="template-contents" aria-label="Spis treści">
+        <p class="preview-caption"><code>contents.html</code> — Linki do nagłówków dłuższej notatki lub strony.</p>
+        <nav aria-label="Spis treści">
+          <h2>Spis treści</h2>
+          <ol>
+            <li><a href="#topic-one">Temat pierwszy</a></li>
+            <li><a href="#topic-two">Temat drugi</a></li>
+          </ol>
+        </nav>
+        <!-- Przykład celu linku: <h3 id="topic-one">Temat pierwszy</h3>. -->
+        <!-- Nadaj swoim nagłówkom unikalne id i dopasuj do nich href. -->
+        <h3 id="topic-one">Temat pierwszy</h3><h3 id="topic-two">Temat drugi</h3>
+      </section>
+      <section class="preview-item" id="template-archive" aria-label="Archiwum">
+        <p class="preview-caption"><code>archive.html</code> — Chronologiczne grupowanie wpisów według roku lub miesiąca.</p>
+        <section>
+          <h2>Archiwum</h2>
+          <h3>RRRR</h3>
+          <ul class="note-list">
+            <li><span class="small">MM-DD · </span><a href="#">Tytuł wpisu</a></li>
+          </ul>
+          <!-- Powiel h3 i ul dla kolejnych okresów. -->
+        </section>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+    <section class="preview-group">
+      <h2>Wpisy i elementy treści</h2>
+      <section class="preview-item" id="template-notes-list" aria-label="Lista notatek">
+        <p class="preview-caption"><code>notes-list.html</code> — Prosta chronologiczna lista linków.</p>
+        <section id="notes">
+          <h2>Notatki</h2>
+          <ul class="note-list">
+            <li>
+              <span class="small">RRRR-MM-DD · </span>
+              <a href="#note">Tytuł notatki</a>
+              <span class="small"> — opcjonalny temat</span>
+            </li>
+            <!-- Powiel li dla kolejnych wpisów. Najnowsze na górze. -->
+          </ul>
+        </section>
+      </section>
+      <section class="preview-item" id="template-note" aria-label="Pojedyncza notatka">
+        <p class="preview-caption"><code>note.html</code> — Samodzielny wpis z datą i treścią.</p>
+        <article id="note">
+          <p><a href="#notes">« Wszystkie notatki</a></p>
+          <h2>Tytuł notatki</h2>
+          <p class="note-meta">RRRR-MM-DD · opcjonalne tagi</p>
+          <div class="note-body">
+            <p>Treść notatki.</p>
+            <!-- Wstaw dowolne elementy: p, h3, ul, pre/code, figure itd. -->
+          </div>
+        </article>
+      </section>
+      <section class="preview-item" id="template-devlog" aria-label="Devlog">
+        <p class="preview-caption"><code>devlog.html</code> — Luźne, datowane zapiski z pracy.</p>
+        <section id="devlog">
+          <h2>Devlog</h2>
+          <article>
+            <h3>RRRR-MM-DD — Tytuł wpisu</h3>
+            <p>Luźny zapis tego, co się wydarzyło.</p>
+          </article>
+          <!-- Powiel article dla kolejnych wpisów. -->
+        </section>
+      </section>
+      <section class="preview-item" id="template-image" aria-label="Ilustracja">
+        <p class="preview-caption"><code>image.html</code> — Zdjęcie, skan lub diagram z podpisem.</p>
+        <!-- Fragment do umieszczenia w dowolnym wpisie. Uzupełnij src i alt. -->
+        <figure>
+          <div class="preview-image" role="img" aria-label="Opis zdjęcia lub diagramu">Miejsce na obraz</div>
+          <figcaption>Opcjonalny podpis.</figcaption>
+        </figure>
+      </section>
+      <section class="preview-item" id="template-details" aria-label="Zwijany fragment">
+        <p class="preview-caption"><code>details.html</code> — Opcjonalne rozwinięcie treści.</p>
+        <details>
+          <summary>Opcjonalne rozwinięcie</summary>
+          <p>Treść widoczna po rozwinięciu.</p>
+        </details>
+      </section>
+      <section class="preview-item" id="template-definition-list" aria-label="Słownik pojęć">
+        <p class="preview-caption"><code>definition-list.html</code> — Własne krótkie definicje i rozróżnienia.</p>
+        <section>
+          <h2>Pojęcia</h2>
+          <dl>
+            <dt><strong>Nazwa pojęcia</strong></dt>
+            <dd>Moje rozumienie pojęcia.</dd>
+            <!-- Powiel parę dt + dd. -->
+          </dl>
+        </section>
+      </section>
+      <section class="preview-item" id="template-quote" aria-label="Cytat ze źródłem">
+        <p class="preview-caption"><code>quote.html</code> — Krótki cytat z atrybucją, bez dekoracyjnych kart.</p>
+        <figure class="journal-quote">
+          <blockquote>
+            <p>Treść cytatu.</p>
+          </blockquote>
+          <figcaption>— Autor, <a href="#">źródło</a></figcaption>
+        </figure>
+      </section>
+      <section class="preview-item" id="template-aside" aria-label="Dygresja / ważna uwaga">
+        <p class="preview-caption"><code>aside.html</code> — Lekko oddzielony fragment w środku notatki.</p>
+        <aside class="journal-aside">
+          <p><strong>Uwaga:</strong> Dodatkowy kontekst, zastrzeżenie albo rzecz do zapamiętania.</p>
+        </aside>
+      </section>
+      <section class="preview-item" id="template-checklist" aria-label="Lista do odhaczenia">
+        <p class="preview-caption"><code>checklist.html</code> — Statyczna lista zadań, ręczna zmiana stanu w HTML.</p>
+        <section>
+          <h2>Do zrobienia</h2>
+          <ul class="journal-checklist">
+            <li><span aria-hidden="true">☐</span> <span class="visually-hidden">Nieukończone: </span>Zadanie</li>
+            <li><span aria-hidden="true">☑</span> <span class="visually-hidden">Ukończone: </span><s>Wykonane zadanie</s></li>
+          </ul>
+        </section>
+        <!-- Stan zmieniasz w źródle. Nie ma localStorage ani interaktywnego zapisu. -->
+      </section>
+      <section class="preview-item" id="template-ordered-steps" aria-label="Instrukcja krok po kroku">
+        <p class="preview-caption"><code>ordered-steps.html</code> — Numerowana sekwencja czynności.</p>
+        <section>
+          <h2>Nazwa instrukcji</h2>
+          <ol>
+            <li>Pierwszy krok.</li>
+            <li>Drugi krok.</li>
+            <li>Jak poznać, że działa.</li>
+          </ol>
+        </section>
+      </section>
+      <section class="preview-item" id="template-comparison-table" aria-label="Porównanie">
+        <p class="preview-caption"><code>comparison-table.html</code> — Porównanie technologii, metod lub opcji wg wspólnych kryteriów.</p>
+        <section>
+          <h2>Porównanie</h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th scope="col">Kryterium</th><th scope="col">Opcja A</th><th scope="col">Opcja B</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Kryterium</th><td>Wynik A</td><td>Wynik B</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Własny wniosek (opcjonalnie).</p>
+        </section>
+      </section>
+      <section class="preview-item" id="template-data-table" aria-label="Tabela danych">
+        <p class="preview-caption"><code>data-table.html</code> — Surowe wyniki, zestawienie obserwacji albo inne dane.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Tytuł tabeli</caption>
+            <thead>
+              <tr><th scope="col">Parametr</th><th scope="col">Wartość</th><th scope="col">Jednostka / uwaga</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Parametr</th><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="preview-item" id="template-image-pair" aria-label="Dwie ilustracje obok siebie">
+        <p class="preview-caption"><code>image-pair.html</code> — Porównanie przed/po, renderów lub rozwiązań (na telefonie jedno pod drugim).</p>
+        <div class="figure-pair">
+          <figure>
+            <div class="preview-image" role="img" aria-label="Opis pierwszej ilustracji">Miejsce na obraz</div>
+            <figcaption>Przed / wersja A</figcaption>
+          </figure>
+          <figure>
+            <div class="preview-image" role="img" aria-label="Opis drugiej ilustracji">Miejsce na obraz</div>
+            <figcaption>Po / wersja B</figcaption>
+          </figure>
+        </div>
+        <!-- Zmień ścieżki na rzeczywiste pliki i opisz je w alt. -->
+      </section>
+      <section class="preview-item" id="template-attachment-list" aria-label="Pliki i załączniki">
+        <p class="preview-caption"><code>attachment-list.html</code> — Odnośniki do PDF-ów, kodu, zbioru danych lub skanów.</p>
+        <section>
+          <h2>Pliki</h2>
+          <ul>
+            <li><a href="#">Nazwa pliku</a> <span class="small">— format / rozmiar (opcjonalnie)</span></li>
+          </ul>
+        </section>
+        <!-- Wstaw rzeczywiste adresy względne lub HTTPS. -->
+      </section>
+      <section class="preview-item" id="template-idea" aria-label="Luźny pomysł">
+        <p class="preview-caption"><code>idea.html</code> — Jedna myśl do rozwinięcia, bez planu i zobowiązań.</p>
+        <article>
+          <h2>Tytuł pomysłu</h2>
+          <p class="note-meta">RRRR-MM-DD</p>
+          <p>Co przyszło mi do głowy?</p>
+          <p>Otwarte pytanie albo możliwy kierunek, jeśli jest.</p>
+        </article>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+    <section class="preview-group">
+      <h2>Nauka i materiały</h2>
+      <section class="preview-item" id="template-courses" aria-label="Kursy">
+        <p class="preview-caption"><code>courses.html</code> — Tabela wyłącznie rzeczywiście wybranych kursów.</p>
+        <section id="courses">
+          <h2>Kursy</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Kurs / materiały</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a href="#">Nazwa kursu</a>
+                  <small>Uczelnia / źródło</small>
+                  <!-- Opcjonalne linki do certyfikatu, materiałów lub notatek. -->
+                </td>
+                <td>W trakcie</td>
+              </tr>
+              <!-- Powiel tr dla kolejnych kursów. -->
+            </tbody>
+          </table>
+        </section>
+      </section>
+      <section class="preview-item" id="template-people" aria-label="Wykładowcy">
+        <p class="preview-caption"><code>people.html</code> — Wybrani autorzy materiałów i linki.</p>
+        <section id="people">
+          <h2>Wykładowcy</h2>
+          <ul>
+            <li>
+              <strong>Imię i nazwisko</strong> — uczelnia / specjalizacja
+              · <a href="#">Strona</a>
+              · <a href="#">YouTube</a>
+              · <a href="#">GitHub</a>
+              <p>Opcjonalna własna uwaga.</p>
+            </li>
+            <!-- Powiel li. Usuń linki, których nie potrzebujesz. -->
+          </ul>
+        </section>
+      </section>
+      <section class="preview-item" id="template-resources" aria-label="Materiały">
+        <p class="preview-caption"><code>resources.html</code> — Lista wartościowych źródeł.</p>
+        <section id="resources">
+          <h2>Materiały</h2>
+          <ul>
+            <li><a href="#">Nazwa książki, artykułu lub wykładu</a> — opcjonalna uwaga.</li>
+            <!-- Powiel li dla kolejnych źródeł. -->
+          </ul>
+        </section>
+      </section>
+      <section class="preview-item" id="template-reading-notes" aria-label="Notatka z książki">
+        <p class="preview-caption"><code>reading-notes.html</code> — Miejsce na refleksję z lektury i numer rozdziału/strony.</p>
+        <article>
+          <h2>Tytuł książki</h2>
+          <p class="note-meta">Autor · rozdział / strony · RRRR-MM-DD</p>
+          <p>Rzecz, którą chcę zapamiętać lub sprawdzić.</p>
+          <p><a href="#">Źródło lub powiązana notatka</a></p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-lecture-notes" aria-label="Notatka z wykładu">
+        <p class="preview-caption"><code>lecture-notes.html</code> — Kurs, numer lub temat lecture oraz własne zapiski.</p>
+        <article>
+          <h2>Temat wykładu</h2>
+          <p class="note-meta">Kurs · RRRR-MM-DD</p>
+          <p><a href="#">Materiały z wykładu</a></p>
+          <h3>Notatki</h3>
+          <p>Moje zapiski.</p>
+          <h3>Pytania</h3>
+          <ul><li>Pytanie, jeśli jakieś zostało.</li></ul>
+        </article>
+      </section>
+      <section class="preview-item" id="template-exercise" aria-label="Zadanie / ćwiczenie">
+        <p class="preview-caption"><code>exercise.html</code> — Treść, własna próba rozwiązania i opcjonalnie ukryty wynik.</p>
+        <article>
+          <h2>Zadanie: tytuł</h2>
+          <p class="small"><a href="#">Źródło zadania</a></p>
+          <h3>Treść</h3>
+          <p>Treść zadania.</p>
+          <h3>Moja próba</h3>
+          <p>Mój tok rozwiązania.</p>
+          <details>
+            <summary>Rozwiązanie / odpowiedź</summary>
+            <p>Wynik i sprawdzenie.</p>
+          </details>
+        </article>
+      </section>
+      <section class="preview-item" id="template-question-log" aria-label="Otwarte pytania">
+        <p class="preview-caption"><code>question-log.html</code> — Pytania bez konieczności tworzenia pełnej notatki.</p>
+        <section>
+          <h2>Otwarte pytania</h2>
+          <ul>
+            <li>
+              Pytanie, do którego chcę wrócić.
+              <span class="small">— opcjonalny kontekst lub <a href="#">link</a></span>
+            </li>
+          </ul>
+        </section>
+      </section>
+      <section class="preview-item" id="template-flashcards" aria-label="Pytania do samosprawdzenia">
+        <p class="preview-caption"><code>flashcards.html</code> — Natywne details/summary do odkrywania odpowiedzi, bez JavaScriptu.</p>
+        <section>
+          <h2>Samosprawdzenie</h2>
+          <details>
+            <summary>Pytanie</summary>
+            <p>Odpowiedź.</p>
+          </details>
+          <!-- Powiel details dla kolejnych pytań. -->
+        </section>
+      </section>
+      <section class="preview-item" id="template-paper-notes" aria-label="Notatka z publikacji naukowej">
+        <p class="preview-caption"><code>paper-notes.html</code> — Szybkie rozeznanie w artykule, metodzie i ograniczeniach.</p>
+        <article>
+          <h2>Tytuł publikacji</h2>
+          <p class="note-meta">Autorzy · rok</p>
+          <p><a href="#">Publikacja / DOI</a></p>
+          <dl>
+            <dt><strong>Pytanie badawcze</strong></dt><dd>Co badano?</dd>
+            <dt><strong>Metoda</strong></dt><dd>Jak to sprawdzono?</dd>
+            <dt><strong>Wynik i ograniczenia</strong></dt><dd>Co naprawdę wynika z publikacji?</dd>
+          </dl>
+          <p>Moja uwaga.</p>
+        </article>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+    <section class="preview-group">
+      <h2>Matematyka i algorytmy</h2>
+      <section class="preview-item" id="template-formula" aria-label="Wzór matematyczny">
+        <p class="preview-caption"><code>formula.html</code> — Natywny MathML, bez MathJax i zewnętrznych bibliotek.</p>
+        <section>
+          <h2>Nazwa wzoru</h2>
+          <div class="math-scroll">
+            <!-- Przykładowa składnia MathML, zastąp własnym wzorem. -->
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>y</mi><mo>=</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+            </math>
+          </div>
+          <p>Znaczenie zmiennych i warunki stosowania wzoru.</p>
+        </section>
+      </section>
+      <section class="preview-item" id="template-proof" aria-label="Dowód">
+        <p class="preview-caption"><code>proof.html</code> — Założenia, teza i kolejne kroki rozumowania.</p>
+        <article>
+          <h2>Twierdzenie / dowód</h2>
+          <p><strong>Założenia:</strong> Założenia twierdzenia.</p>
+          <p><strong>Teza:</strong> Co chcę udowodnić?</p>
+          <h3>Dowód</h3>
+          <p>Rozumowanie.</p>
+          <p class="small">Koniec dowodu.</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-derivation" aria-label="Wyprowadzenie wzoru">
+        <p class="preview-caption"><code>derivation.html</code> — Ciąg kolejnych przekształceń i ich uzasadnienie.</p>
+        <article>
+          <h2>Wyprowadzenie</h2>
+          <p>Punkt wyjścia i założenia.</p>
+          <ol>
+            <li>
+              <div class="math-scroll">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                  <mi>a</mi><mo>=</mo><mi>b</mi>
+                </math>
+              </div>
+              <p>Uzasadnienie kroku.</p>
+            </li>
+            <!-- Powiel li z następnym przekształceniem. -->
+          </ol>
+        </article>
+      </section>
+      <section class="preview-item" id="template-algorithm" aria-label="Opis algorytmu">
+        <p class="preview-caption"><code>algorithm.html</code> — Idea, wejście, wyjście, przypadki brzegowe.</p>
+        <article>
+          <h2>Nazwa algorytmu</h2>
+          <p><strong>Problem:</strong> Co algorytm rozwiązuje?</p>
+          <dl>
+            <dt><strong>Wejście</strong></dt><dd>Dane wejściowe.</dd>
+            <dt><strong>Wyjście</strong></dt><dd>Oczekiwany rezultat.</dd>
+          </dl>
+          <h3>Idea</h3>
+          <p>Wyjaśnienie własnymi słowami.</p>
+          <p><strong>Przypadki brzegowe:</strong> Co wymaga szczególnej uwagi?</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-complexity" aria-label="Złożoność algorytmów">
+        <p class="preview-caption"><code>complexity.html</code> — Porównanie czasu i pamięci przy jawnej definicji n.</p>
+        <section>
+          <h2>Złożoność obliczeniowa</h2>
+          <p><code>n</code> — znaczenie rozmiaru wejścia.</p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th scope="col">Przypadek</th><th scope="col">Czas</th><th scope="col">Pamięć dodatkowa</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Najlepszy</th><td>—</td><td>—</td></tr>
+                <tr><th scope="row">Średni</th><td>—</td><td>—</td></tr>
+                <tr><th scope="row">Najgorszy</th><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Założenia analizy.</p>
+        </section>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+    <section class="preview-group">
+      <h2>Programowanie i systemy</h2>
+      <section class="preview-item" id="template-code-block" aria-label="Blok kodu">
+        <p class="preview-caption"><code>code-block.html</code> — Fragment własnego kodu.</p>
+        <!-- Fragment do umieszczenia w dowolnym wpisie. -->
+        <pre><code>// Wklej fragment kodu tutaj.</code></pre>
+      </section>
+      <section class="preview-item" id="template-terminal-session" aria-label="Sesja w terminalu">
+        <p class="preview-caption"><code>terminal-session.html</code> — Komenda, wynik, opcjonalna uwaga.</p>
+        <section>
+          <h3>Terminal</h3>
+          <pre><code>$ polecenie</code>
+        <samp>Wynik polecenia.</samp></pre>
+          <p>Własna uwaga.</p>
+        </section>
+        <!-- Używaj encji &amp; i &lt; dla znaków specjalnych w kodzie. -->
+      </section>
+      <section class="preview-item" id="template-api-reference" aria-label="Opis funkcji / API">
+        <p class="preview-caption"><code>api-reference.html</code> — Sygnatura lub endpoint, parametry i wynik.</p>
+        <article>
+          <h2>Nazwa funkcji / endpointu</h2>
+          <pre><code>sygnatura lub metoda i ścieżka</code></pre>
+          <p>Co robi?</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Parametr</th><th scope="col">Typ</th><th scope="col">Znaczenie</th></tr></thead>
+              <tbody><tr><td><code>parametr</code></td><td>Typ</td><td>Opis</td></tr></tbody>
+            </table>
+          </div>
+          <p><strong>Zwraca:</strong> Wynik / status.</p>
+          <p><strong>Przypadki błędów:</strong> Opcjonalna uwaga.</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-bug-report" aria-label="Dokumentacja błędu">
+        <p class="preview-caption"><code>bug-report.html</code> — Reprodukcja, zachowanie oczekiwane i rzeczywiste.</p>
+        <article>
+          <h2>Tytuł błędu</h2>
+          <p class="note-meta">RRRR-MM-DD · system / wersja</p>
+          <h3>Jak odtworzyć</h3>
+          <ol><li>Krok powodujący problem.</li></ol>
+          <p><strong>Oczekiwane:</strong> Zachowanie oczekiwane.</p>
+          <p><strong>Rzeczywiste:</strong> Zachowanie rzeczywiste.</p>
+          <pre><samp>Komunikat błędu lub log.</samp></pre>
+        </article>
+      </section>
+      <section class="preview-item" id="template-debugging-session" aria-label="Dziennik debugowania">
+        <p class="preview-caption"><code>debugging-session.html</code> — Zapis hipotez, prób, obserwacji i przyczyny problemu.</p>
+        <article>
+          <h2>Debugowanie: tytuł</h2>
+          <p class="note-meta">RRRR-MM-DD</p>
+          <p><strong>Problem:</strong> Co nie działało?</p>
+          <ol>
+            <li><strong>Hipoteza:</strong> Co podejrzewałem? <strong>Sprawdzenie:</strong> Co zrobiłem i co się okazało?</li>
+          </ol>
+          <p><strong>Przyczyna / rozwiązanie:</strong> Uzupełnij, jeśli zostały ustalone.</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-test-case" aria-label="Przypadek testowy">
+        <p class="preview-caption"><code>test-case.html</code> — Wejście, oczekiwany wynik, wynik rzeczywisty.</p>
+        <article>
+          <h2>Test: nazwa</h2>
+          <p><strong>Warunki początkowe:</strong> Konfiguracja.</p>
+          <dl>
+            <dt><strong>Wejście</strong></dt><dd>Dane wejściowe lub akcja.</dd>
+            <dt><strong>Oczekiwany wynik</strong></dt><dd>Oczekiwanie.</dd>
+            <dt><strong>Rzeczywisty wynik</strong></dt><dd>Obserwacja.</dd>
+            <dt><strong>Status</strong></dt><dd>Nieprzeprowadzony / zaliczony / niezaliczony.</dd>
+          </dl>
+        </article>
+      </section>
+      <section class="preview-item" id="template-setup-guide" aria-label="Konfiguracja środowiska">
+        <p class="preview-caption"><code>setup-guide.html</code> — Ref. wersji narzędzi, zależności, komend i sprawdzenia.</p>
+        <article>
+          <h2>Konfiguracja: nazwa</h2>
+          <p><strong>Środowisko:</strong> System · architektura · wersje narzędzi.</p>
+          <h3>Kroki</h3>
+          <ol><li>Czynność konfiguracyjna.</li></ol>
+          <pre><code>polecenie-konfiguracyjne</code></pre>
+          <h3>Weryfikacja</h3>
+          <p>Jak potwierdzić, że konfiguracja działa?</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-architecture" aria-label="Notatka o architekturze">
+        <p class="preview-caption"><code>architecture.html</code> — Opis komponentów, przepływu danych i granic systemu.</p>
+        <article>
+          <h2>Nazwa systemu</h2>
+          <p>Problem lub zakres systemu.</p>
+          <h3>Komponenty</h3>
+          <ul><li><strong>Komponent</strong> — za co odpowiada?</li></ul>
+          <h3>Przepływ danych</h3>
+          <ol><li>Co dzieje się z danymi?</li></ol>
+          <!-- Opcjonalnie dołącz fragment image.html lub data-table.html. -->
+          <p><strong>Ograniczenia:</strong> Znane założenia i kompromisy.</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-file-tree" aria-label="Struktura katalogów">
+        <p class="preview-caption"><code>file-tree.html</code> — Dokumentacja katalogów i istotnych plików.</p>
+        <section>
+          <h3>Struktura plików</h3>
+          <pre><code>projekt/
+        ├── katalog/
+        │   └── plik
+        └── plik</code></pre>
+          <p>Opcjonalne wyjaśnienie struktury.</p>
+        </section>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+    <section class="preview-group">
+      <h2>Eksperymenty i pomiary</h2>
+      <section class="preview-item" id="template-experiment" aria-label="Eksperyment">
+        <p class="preview-caption"><code>experiment.html</code> — Hipoteza, kontrolowane warunki, metoda i obserwacje.</p>
+        <article>
+          <h2>Eksperyment: tytuł</h2>
+          <p class="note-meta">RRRR-MM-DD</p>
+          <p><strong>Pytanie:</strong> Co chcę sprawdzić?</p>
+          <p><strong>Hipoteza:</strong> Jakiego wyniku oczekuję?</p>
+          <h3>Metoda</h3>
+          <p>Co zmieniam, a co pozostaje stałe? Opis środowiska i procedury.</p>
+          <h3>Obserwacje</h3>
+          <p>Co rzeczywiście zaobserwowałem?</p>
+          <p><strong>Wniosek:</strong> Co można stwierdzić i czego jeszcze nie wiadomo?</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-benchmark" aria-label="Benchmark">
+        <p class="preview-caption"><code>benchmark.html</code> — Porównanie wydajności z jednostkami i warunkami pomiaru.</p>
+        <article>
+          <h2>Benchmark: tytuł</h2>
+          <p class="note-meta">RRRR-MM-DD · sprzęt / oprogramowanie</p>
+          <p><strong>Metoda:</strong> Wejście, obciążenie, liczba powtórzeń, sposób agregacji i konfiguracja.</p>
+          <div class="table-scroll">
+            <table>
+              <caption>Wyniki pomiarów</caption>
+              <thead><tr><th scope="col">Wariant</th><th scope="col">Metryka</th><th scope="col">Wartość</th><th scope="col">Jednostka</th></tr></thead>
+              <tbody><tr><th scope="row">Wariant</th><td>Nazwa metryki</td><td>—</td><td>—</td></tr></tbody>
+            </table>
+          </div>
+          <p><strong>Wniosek i ograniczenia:</strong> Interpretacja wyników.</p>
+        </article>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+    <section class="preview-group">
+      <h2>Projekty i dokumentacja</h2>
+      <section class="preview-item" id="template-projects" aria-label="Projekty">
+        <p class="preview-caption"><code>projects.html</code> — Krótka lista własnych projektów.</p>
+        <section id="projects">
+          <h2>Projekty</h2>
+          <article>
+            <h3>Nazwa projektu</h3>
+            <p>Krótki opis projektu.</p>
+            <p>
+              <a href="#">GitHub</a> ·
+              <a href="#devlog">Devlog</a>
+            </p>
+          </article>
+          <!-- Jeśli dodajesz kolejny projekt, opcjonalnie rozdziel je elementem hr. -->
+        </section>
+      </section>
+      <section class="preview-item" id="template-decision-record" aria-label="Decyzja techniczna (ADR)">
+        <p class="preview-caption"><code>decision-record.html</code> — Krótki zapis dlaczego wybrano rozwiązanie.</p>
+        <article>
+          <h2>Decyzja: tytuł</h2>
+          <p class="note-meta">RRRR-MM-DD · status decyzji</p>
+          <p><strong>Kontekst:</strong> Jaki problem trzeba było rozwiązać?</p>
+          <p><strong>Rozważane opcje:</strong> Alternatywy.</p>
+          <p><strong>Decyzja:</strong> Co wybrałem i dlaczego?</p>
+          <p><strong>Konsekwencje:</strong> Zalety, wady, warunki ponownej oceny.</p>
+        </article>
+      </section>
+      <section class="preview-item" id="template-changelog" aria-label="Changelog projektu">
+        <p class="preview-caption"><code>changelog.html</code> — Faktyczne zmiany między wersjami, bez konieczności prowadzenia roadmapy.</p>
+        <section>
+          <h2>Changelog</h2>
+          <article>
+            <h3>Wersja / RRRR-MM-DD</h3>
+            <ul>
+              <li><strong>Dodano:</strong> Rzeczywista zmiana.</li>
+              <li><strong>Poprawiono:</strong> Rzeczywista zmiana.</li>
+            </ul>
+            <!-- Usuń kategorie, dla których nie było zmian. -->
+          </article>
+        </section>
+      </section>
+      <section class="preview-item" id="template-retrospective" aria-label="Podsumowanie / retrospektywa">
+        <p class="preview-caption"><code>retrospective.html</code> — Krótka refleksja po projekcie, kursie lub większym etapie.</p>
+        <article>
+          <h2>Podsumowanie: tytuł</h2>
+          <p class="note-meta">RRRR-MM-DD</p>
+          <p><strong>Co zadziałało?</strong> Własna obserwacja.</p>
+          <p><strong>Co nie zadziałało?</strong> Własna obserwacja.</p>
+          <p><strong>Co zrobiłbym inaczej?</strong> Wniosek na przyszłość.</p>
+        </article>
+      </section>
+      <p><a href="#top">Wróć do katalogu</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>2026-12-13 — Pierwszy piksel i podstawy C++ – Silnik grafiki 3D – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do projektu">
+        <a href="projekty/silnik-3d/index.html#pierwszy-piksel">← Silnik grafiki 3D · Devlog</a>
+      </nav>
+      <article>
+        <h2 id="pierwszy-piksel">2026-12-13 — Pierwszy piksel i podstawy C++</h2>
+        <p>
+          Trafiłem na <a href="https://github.com/ssloy/tinyrenderer/wiki">TinyRenderer</a>, kurs, w którym
+          od podstaw powstaje renderer 3D. Postanowiłem przerobić go w C++, bez OpenGL. Zależy mi nie tylko
+          na tym, żeby coś pojawiło się na ekranie, ale przede wszystkim na zrozumieniu, jak powstaje obraz
+          i co robi każda linijka kodu, którą sam piszę.
+        </p>
+        <p>
+          Na razie mam trochę bardziej podstawowy problem. Chcę napisać silnik 3D, a utknąłem na kolorze
+          białym.
+        </p>
+        <h3>TGA i własne typy danych</h3>
+        <p>
+          Pierwsze zadanie polegało na utworzeniu obrazu o wymiarach 100 × 100 pikseli i zapisaniu go do
+          pliku TGA z jednym czerwonym pikselem.
+        </p>
+        <p>
+          Plików <code>tgaimage.h</code> i <code>tgaimage.cpp</code> odpowiedzialnych za obsługę obrazów
+          nie pisałem sam — skorzystałem z kodu autora kursu. Na razie chciałem zrozumieć, jak użyć
+          udostępnionych w nich typów i metod. Ich implementację zostawiłem do późniejszej analizy.
+        </p>
+        <pre><code class="language-cpp">#include "tgaimage.h"
+const TGAColor white = TGAColor(255, 255, 255, 255);
+const TGAColor red = TGAColor(255, 0, 0, 255);</code></pre>
+        <p>
+          Już przy deklaracji pierwszego koloru musiałem zatrzymać się na dłużej. Nie rozumiałem, czym
+          właściwie jest <code>TGAColor</code> i dlaczego można użyć tej nazwy tak samo jak
+          <code>int</code> czy <code>float</code>.
+        </p>
+        <p>
+          W pliku nagłówkowym znalazłem definicję <code>struct TGAColor</code>. Dopiero wtedy dotarło do
+          mnie, że w C++ mogę definiować własne typy danych, łączyć w nich kilka wartości i tworzyć obiekty
+          tego typu. Pozwalają na to zarówno <code>struct</code>, jak i <code>class</code>. Różnią się
+          między innymi domyślnym dostępem do składowych.
+        </p>
+        <p>
+          Kolejnym zagadnieniem był konstruktor. Zamiast przypisywać wszystkie wartości osobno, przekazuję
+          je przy tworzeniu obiektu. Konstruktor odpowiada za jego inicjalizację. Skojarzyłem to z
+          <code>__init__</code> w Pythonie, chociaż w C++ mechanizm tworzenia i inicjalizacji obiektów
+          działa inaczej. <code>const</code> oznacza natomiast, że zadeklarowanego w ten sposób koloru nie
+          mogę później swobodnie modyfikować.
+        </p>
+        <p>
+          Przy okazji rozgryzłem zapis RGBA. Cztery argumenty konstruktora określają kolejno czerwień,
+          zieleń, błękit i krycie. Wartości mieszczą się w zakresie 0–255. Wszystkie trzy kolory na maksa
+          dają biel. Autor nawet nazwał zmienną <code>white</code>, a ja w notatkach napisałem „czarny
+          maksymalnie nieprzezroczysty”. Przynajmniej z kryciem trafiłem. Ostatnie 255 oznacza pełne
+          krycie, choć w obrazie RGB nie zapisuję kanału alfa.
+        </p>
+        <p>
+          Pierwszy kolor zajął mi godzinę, drugi jakieś dwie sekundy.
+          Tempo nauki kosmiczne. Mam już dwa kolory i zero pikseli.
+        </p>
+        <h3>Utworzenie obrazu i zapis piksela</h3>
+        <pre><code class="language-cpp">int main(int argc, char** argv) {
+  TGAImage image(100, 100, TGAImage::RGB);
+  image.set(52, 41, red);
+  image.flip_vertically();
+  image.write_tga_file("output.tga");
+  return 0;
+}</code></pre>
+        <p>
+          W funkcji <code>main</code> tworzę obiekt typu <code>TGAImage</code>. Przekazuję jego wymiary
+          oraz format RGB, co oznacza trzy bajty na piksel. Metoda <code>set</code> pozwala zmienić kolor
+          wskazanego piksela, a <code>write_tga_file</code> zapisuje cały obraz.
+        </p>
+        <p>
+          Istotna okazała się jeszcze orientacja osi Y. W zależności od sposobu przechowywania wierszy
+          obrazu i układu współrzędnych ten sam piksel może pojawić się w innym miejscu. W tym przykładzie
+          odwracam obraz w pionie, żeby pracować z osią Y rosnącą w górę, tak jak w układzie kartezjańskim.
+          Do tego, w jaki sposób plik TGA określa orientację zapisu, wrócę później.
+        </p>
+        <p>
+          Załapałem też, co ma wspólnego <code>int</code> na początku funkcji
+          <code>main</code> z <code>return 0</code> na końcu. Program zwraca systemowi
+          liczbę, a zero oznacza, że wszystko poszło dobrze.
+        </p>
+        <p>
+          Przez <code>argc</code> i <code>argv</code> program dostaje argumenty
+          z wiersza poleceń. Zostały mi jeszcze te dwie gwiazdki w <code>char**</code>.
+          Doczytałem, że to wskaźnik do wskaźnika. Świetnie. Teraz mam do zrozumienia
+          dwa wskaźniki, a jeszcze nie ogarnąłem jednego.
+        </p>
+        <h3>Kompilacja i środowisko</h3>
+        <p>
+          Przy konfiguracji środowiska miałem problem z nagłówkami biblioteki standardowej — VS Code nie
+          widział między innymi <code>iostream</code> i <code>fstream</code>. Samo wskazanie ścieżki
+          kompilatora nie wystarczyło. Dopiero wskazanie katalogu nagłówków C++ w SDK macOS pozwoliło mi
+          rozwiązać problem przy testowej kompilacji.
+        </p>
+        <p>
+          Przy okazji zacząłem się zastanawiać, dlaczego kompiluję dwa pliki, skoro w projekcie mam trzy.
+        </p>
+        <pre><code class="language-bash">xcrun clang++ -std=c++17 main.cpp tgaimage.cpp -o renderer</code></pre>
+        <p>
+          Zgubę znalazłem w pierwszej linijce własnego programu.
+          Plik <code>tgaimage.h</code> dołączyłem już przez <code>#include</code>.
+          Dobrze, że kodu mam na razie na jeden ekran, bo poszukiwania mogłyby trochę potrwać.
+          Pliki <code>.cpp</code> są osobnymi jednostkami kompilacji, a ich kod jest potem
+          łączony w jeden program.
+          Nadal są to dla mnie podstawowe zagadnienia, ale chcę wiedzieć, co dzieje się pomiędzy zapisaniem
+          kodu a uruchomieniem programu, zamiast traktować kompilację wyłącznie jako polecenie skopiowane z
+          tutorialu.
+        </p>
+        <p>
+          Uruchomiłem program, otworzyłem <code>output.tga</code> i jest! Jeden czerwony piksel na czarnym
+          tle. Trochę poniżej środka, jakby ktoś szukał.
+        </p>
+        <figure>
+          <img src="projekty/silnik-3d/pierwszy-piksel.png" width="100" height="100"
+               alt="Jeden czerwony piksel nieco poniżej środka czarnego kwadratu.">
+          <figcaption>Pierwszy obraz · 100 × 100 px</figcaption>
+        </figure>
+        <p>
+          Na ten moment wiem, jak utworzyć obiekt obrazu, zmienić kolor pojedynczego piksela i zapisać
+          rezultat. Nie wiem natomiast jeszcze, jak sam <code>TGAImage</code> przechowuje obraz w pamięci i
+          w jaki sposób zapisuje go do pliku. To są rzeczy, do których wrócę przy analizie plików
+          dostarczonych przez autora.
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/3d_renderer/blob/34d39ddc26b287f762a7734bf8c1fdae7a54bf57/main.cpp">Kod pierwszego programu</a>
+        </p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po wpisach">
+        <a href="projekty/silnik-3d/index.html#pierwszy-piksel">Wróć do devloga</a>
+        · <a rel="next" href="projekty/silnik-3d/devlog-2026-12-14.html">Następny wpis →</a>
+      </nav>
+    </main>
+  </body>
+</html>

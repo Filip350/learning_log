@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>2026-12-15 — Jak obraz jest zapisany w pliku i przechowywany w pamięci? – Silnik grafiki 3D – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do projektu">
+        <a href="projekty/silnik-3d/index.html#tga">← Silnik grafiki 3D · Devlog</a>
+      </nav>
+      <article>
+        <h2 id="tga">2026-12-15 — Jak obraz jest zapisany w pliku i przechowywany w pamięci?</h2>
+        <p>
+          Wróciłem do <code>tgaimage.h</code> i <code>tgaimage.cpp</code>. Przez pierwsze dwa dni
+          korzystałem z nich jako z gotowego mechanizmu do tworzenia i zapisywania obrazów. Teraz chciałem
+          się dowiedzieć, co właściwie dzieje się pod spodem.
+        </p>
+        <p>
+          Najbardziej interesowało mnie, jak wygląda plik TGA i jak program przechowuje obraz w pamięci.
+          Miałem to sobie zostawić na sam koniec projektu. Wytrzymałem dwa dni.
+        </p>
+        <h3>Nagłówek TGA a reprezentacja struktur w pamięci</h3>
+        <p>
+          Obraz 100 × 100 i obraz 200 × 50 składają się z tej samej liczby pikseli. Same dane kolorów nie
+          wystarczą więc do odtworzenia obrazu — trzeba jeszcze znać jego wymiary, głębię kolorów i inne
+          informacje opisujące format danych.
+        </p>
+        <p>
+          W pliku TGA znajdują się one między innymi w 18-bajtowym nagłówku. W kodzie autora odpowiada mu
+          struktura <code>TGA_Header</code>. Rozmiary jej pól sumują się do 18 bajtów, ale przy domyślnym
+          wyrównaniu pamięci na moim komputerze cała struktura zajęłaby 20 bajtów.
+        </p>
+        <p>
+          No dobra, dwa bajty różnicy. Żeby sobie ułatwić życie, wziąłem prostszy
+          przykład. Pola <code>a</code> i <code>c</code> zajmują po jednym bajcie,
+          a między nimi jest czterobajtowa liczba <code>b</code> typu <code>int</code>.
+          Jeden plus cztery plus jeden. Wyszło mi dwanaście.
+        </p>
+        <figure>
+          <a href="projekty/silnik-3d/standardowy_alignment.png" aria-label="Powiększ diagram domyślnego wyrównania">
+            <img src="projekty/silnik-3d/standardowy_alignment.png" width="600"
+                 alt="Pole a zajmuje bajt 0, b bajty 4–7, a c bajt 8. Bajty 1–3 i 9–11 to przerwy.">
+          </a>
+          <figcaption><strong>Domyślnie · 12 bajtów.</strong> Pole b zajmuje bajty 4–7. Kreski oznaczają przerwy na pozycjach 1–3 i 9–11.</figcaption>
+        </figure>
+        <p>
+          Chciałem wyjaśnić, skąd się wzięły dwa dodatkowe bajty. Teraz mam sześć.
+          Za to na rysunku wreszcie widzę, gdzie są.
+        </p>
+        <p>
+          Na moim Macu <code>int</code> domyślnie zaczyna się pod adresem podzielnym
+          przez cztery. Po polu <code>a</code> kompilator zostawia więc trzy wolne
+          bajty i umieszcza <code>b</code> na pozycji 4. Kolejne trzy bajty za
+          <code>c</code> sprawiają, że jeśli ustawię kilka takich struktur w tablicy,
+          w każdej z nich <code>b</code> będzie prawidłowo wyrównane.
+          Te przerwy to właśnie <em>padding</em>.
+        </p>
+        <p>
+          W nagłówku pliku TGA każde pole ma swoje miejsce. Dlatego w kodzie z kursu
+          przed definicją nagłówka pojawia się <code>#pragma pack(push, 1)</code>.
+          Ogranicza wyrównanie pól do jednego bajtu. Tak wygląda mój przykład
+          po tej zmianie.
+        </p>
+        <figure>
+          <a href="projekty/silnik-3d/alignment_1bajt.png" aria-label="Powiększ diagram wyrównania do jednego bajtu">
+            <img src="projekty/silnik-3d/alignment_1bajt.png" width="600"
+                 alt="Pole a zajmuje bajt 0, b bajty 1–4, a c bajt 5. Wszystkie pola leżą obok siebie.">
+          </a>
+          <figcaption><strong>Po spakowaniu · 6 bajtów.</strong> Pole b zajmuje teraz bajty 1–4. Nadal ma ten sam rozmiar, zniknęły tylko przerwy.</figcaption>
+        </figure>
+        <p>
+          Czyli jednak umiem dodawać. Wracając do właściwego nagłówka TGA,
+          po usunięciu przerw ma dokładnie 18 bajtów.
+        </p>
+        <p>
+          Dopiero przy odczycie pliku zrozumiałem, po co tyle zachodu.
+        </p>
+        <pre><code class="language-cpp">TGA_Header header;
+in.read((char *)&amp;header, sizeof(header));</code></pre>
+        <p>
+          To <code>sizeof(header)</code> mówi programowi, ile bajtów ma pobrać z pliku.
+          Gdyby struktura zajmowała 20 bajtów, program szukałby części pól w złych
+          miejscach, a przy okazji wciągnąłby do nagłówka dwa bajty z dalszej części pliku.
+          I wszystko pięknie by się skompilowało.
+        </p>
+        <h3>Organizacja pikseli w pamięci</h3>
+        <p>
+          Wróciłem też do mojego pierwszego obrazu. Obraz o wymiarach 100 × 100 w formacie RGB zawiera 10
+          000 pikseli, każdy po trzy bajty. Oznacza to 30 000 bajtów danych kolorów.
+        </p>
+        <pre><code class="language-cpp">unsigned long nbytes = width * height * bytespp;
+data = new unsigned char[nbytes];
+memset(data, 0, nbytes);</code></pre>
+        <p>
+          Obraz nie jest tutaj przechowywany jako oddzielnie tworzone obiekty wszystkich pikseli ani jako
+          tablica wierszy. Dane kolorów znajdują się w jednym ciągłym obszarze pamięci, który jest
+          alokowany dynamicznie.
+        </p>
+        <p>
+          Zaczyna mi się dzięki temu wyjaśniać, jak biblioteka może na podstawie współrzędnych X i Y
+          znaleźć właściwy piksel. Znając szerokość obrazu oraz liczbę bajtów na piksel, można obliczyć
+          jego położenie w tej jednowymiarowej tablicy. Szerokość określa, ile bajtów zajmuje cały wiersz,
+          a X — przesunięcie wewnątrz tego wiersza.
+        </p>
+        <p>
+          Widać też, skąd brało się czarne tło pierwszego obrazu. Samo <code>new</code> rezerwuje pamięć,
+          ale nie zeruje w tym przypadku jej zawartości. Dopiero <code>memset</code> wpisuje zera do
+          wszystkich 30 000 bajtów. Zero czerwieni, zieleni i błękitu daje czerń. Tym razem jestem pewien.
+          Kiedy później wywołuję <code>image.set</code>, zmieniam tylko wartości odpowiadające wybranemu
+          pikselowi.
+        </p>
+        <p>
+          To bezpośrednio wiąże się z moimi pomiarami z poprzedniego dnia. Po wyliczeniu współrzędnych
+          każdego punktu trzeba jeszcze zapisać jego kolor w odpowiednim miejscu w pamięci.
+        </p>
+        <h3>Kopiowanie obiektów i zarządzanie pamięcią</h3>
+        <p>
+          Obiekt obrazu przechowuje adres bufora z pikselami. Co się stanie, gdy skopiuję taki obiekt?
+        </p>
+        <p>
+          Gdybym skopiował tylko wskaźnik, oba obrazy korzystałyby z tej samej pamięci.
+          Zmieniam kolor piksela w kopii i zmienia się też w oryginale. Chciałem skopiować
+          obraz, a przez przypadek dorobiłbym mu synchronizację na żywo.
+          Gorzej przy usuwaniu. Oba obiekty próbowałyby zwolnić tę samą pamięć.
+        </p>
+        <p>
+          W implementacji z kursu kopia obrazu otrzymuje własny bufor, do którego kopiowana jest zawartość
+          oryginału. Przy przypisywaniu jednego obrazu do drugiego trzeba zadbać również o pamięć, którą
+          obiekt już wcześniej zajmował. Destruktor odpowiada z kolei za zwolnienie zasobu po zakończeniu
+          życia obiektu.
+        </p>
+        <p>
+          Tak trafiłem na zasadę trzech w C++. Jeżeli klasa zarządza zasobem, dla którego potrzebny jest
+          własny destruktor, często wymaga również odpowiedniego konstruktora kopiującego i operatora
+          przypisania kopiującego.
+        </p>
+        <p>
+          Na koniec trzeciego dnia mam już trochę lepsze pojęcie o tym, jak reprezentowane są piksele, czym
+          różni się rozmiar danych od rozmiaru struktury w pamięci i co dzieje się z buforem obrazu podczas
+          kopiowania. Do rozgryzienia pozostaje mi między innymi sposób odczytywania flag w nagłówku TGA,
+          które określają orientację wierszy obrazu.
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/3d_renderer/blob/8b6915cf2ac00a630074637c64c1280485896b05/tgaimage.h">Definicja nagłówka TGA</a>
+          ·
+          <a href="https://github.com/Filip350/3d_renderer/blob/8b6915cf2ac00a630074637c64c1280485896b05/tgaimage.cpp">Kod obsługi obrazów</a>
+        </p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po wpisach">
+        <a rel="prev" href="projekty/silnik-3d/devlog-2026-12-14.html">← Poprzedni wpis</a>
+        · <a href="projekty/silnik-3d/index.html#tga">Wróć do devloga</a>
+        · <a rel="next" href="projekty/silnik-3d/devlog-2026-12-16.html">Następny wpis →</a>
+      </nav>
+    </main>
+  </body>
+</html>

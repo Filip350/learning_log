@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>2026-12-16 — A umiem to napisać bez tutoriala i AI? – Silnik grafiki 3D – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do projektu">
+        <a href="projekty/silnik-3d/index.html#tiny-pixel-drawer">← Silnik grafiki 3D · Devlog</a>
+      </nav>
+      <article>
+        <h2 id="tiny-pixel-drawer">2026-12-16 — A umiem to napisać bez tutoriala i AI?</h2>
+        <p>
+          Patrzę na głowę 3D, którą udało mi się wyrenderować z kursem TinyRenderer,
+          i zastanawiam się, czy to wszystko trochę nie ściema. Jak czytam kod
+          i ktoś mi tłumaczy, co się w nim dzieje, to przecież wszystko jest jasne.
+          Otwieram pusty plik i nagle brakuje mi w nim jednej rzeczy. Całego kodu,
+          który przed chwilą tak świetnie rozumiałem.
+        </p>
+        <p>
+          Założyłem więc osobny projekt <code>tiny_pixel_drawer</code>. Bez tutoriala
+          i bez AI. Na początek wróciłem do pierwszego zadania z kursu, czyli zapisania
+          obrazka z jednym pikselem. Tym razem musiałem też sam napisać obsługę pliku
+          TGA, którą poprzednio dostałem od autora.
+        </p>
+        <h3>Co się kryło za jednym wywołaniem <code>image.set()</code>?</h3>
+        <p>
+          W kursie podawałem współrzędne i kolor. Teraz miałem do dyspozycji
+          jedną długą tablicę bajtów. Na każdy piksel przeznaczyłem cztery bajty,
+          trzy na kolor i jeden na krycie. Tak wygląda
+          cała moja funkcja ustawiająca piksel.
+        </p>
+        <pre><code class="language-cpp">void set_pixel(color color, int x, int y, unsigned char* data, TGA_Header header) {
+  std::memcpy(data + (header.width * y * 4) + (x * 4), &amp;color, 4);
+}</code></pre>
+        <p>
+          Żeby trafić w punkt (50, 50) na obrazie o szerokości 100 pikseli,
+          pomijam 50 pełnych wierszy i jeszcze 50 pikseli. To 5050 pikseli,
+          czyli 20 200 bajtów. W to miejsce <code>memcpy</code> kopiuje cztery
+          bajty bieli. Tak, tym razem bieli.
+        </p>
+        <p>
+          Do pliku zapisałem najpierw 18-bajtowy nagłówek, a zaraz po nim
+          40 000 bajtów obrazu. Na ekranie prawie to samo co trzy dni temu,
+          ale tym razem potrafię wyjaśnić, skąd w pliku dokładnie 40 018 bajtów.
+        </p>
+        <h3>Skoro jest piksel, to jeszcze kreska</h3>
+        <p>
+          Odtworzyłem też rysowanie linii. Odcinek od (10, 0) do (90, 90)
+          ma 90 kroków w pionie i 80 w poziomie. Zamieniam więc osie,
+          żeby nie pominąć żadnego wiersza. Sumuję odchylenie od idealnej linii
+          i kiedy uzbiera się pół piksela, przesuwam się o piksel w bok.
+          A jeśli oba końce wypadają w tym samym miejscu? Wystarczy postawić
+          jeden piksel i przy okazji uniknąć dzielenia przez zero.
+        </p>
+        <div class="figure-pair">
+          <figure>
+            <img src="projekty/silnik-3d/tiny-piksel.png" width="100" height="100"
+                 alt="Biały piksel pośrodku czarnego kwadratu.">
+            <figcaption>Punkt (50, 50)</figcaption>
+          </figure>
+          <figure>
+            <img src="projekty/silnik-3d/tiny-linia.png" width="100" height="100"
+                 alt="Biała linia biegnąca od dolnej krawędzi w kierunku prawego górnego rogu.">
+            <figcaption>Linia · 91 białych pikseli</figcaption>
+          </figure>
+        </div>
+        <p>
+          Czy umiem już sam odtworzyć cały renderer? Tego jeszcze nie sprawdziłem.
+          Ale od pustego pliku do działającego zapisu TGA i rysowania linii
+          doszedłem sam. Zaczynałem ten test z głową 3D, kończę z jedną kreską
+          i jakimś cudem uznaję to za postęp.
+        </p>
+        <p>
+          <a href="https://github.com/Filip350/tiny_pixel_drawer/blob/4433a3d59e878343eb1ea0d699e456c5c5f0950a/main.cpp">Pierwszy piksel</a> ·
+          <a href="https://github.com/Filip350/tiny_pixel_drawer/blob/d4cc4f20429f4bfca3ebe24cbe8611b644999dde/drawing.cpp">Rysowanie linii</a> ·
+          <a href="https://github.com/Filip350/tiny_pixel_drawer/blob/d4cc4f20429f4bfca3ebe24cbe8611b644999dde/tga.cpp">Zapis pliku TGA</a>
+        </p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po wpisach">
+        <a rel="prev" href="projekty/silnik-3d/devlog-2026-12-15.html">← Poprzedni wpis</a>
+        · <a href="projekty/silnik-3d/index.html#tiny-pixel-drawer">Wróć do devloga</a>
+      </nav>
+    </main>
+  </body>
+</html>
