@@ -14,7 +14,7 @@ nav { margin-bottom: .75em; line-height: 1.8; }
 hr { border: 0; border-top: 1px solid #999; }
 a { color: #0000ee; text-decoration: underline; }
 a:visited { color: #551a8b; }
-a[aria-current="page"] {
+header nav a[aria-current] {
   color: black;
   font-weight: bold;
   text-decoration: none;

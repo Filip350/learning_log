@@ -22,8 +22,8 @@ W sekcji `#projects` umieść każdy projekt w osobnym `<article>` w tej kolejno
 5. **Ostatnia modyfikacja** — sprawdź datę ostatniego commitu w repozytorium projektu
    lub nowszej udokumentowanej pracy w devlogu. Gdy brakuje źródła, zapytaj autora.
    Użyj `<time datetime="RRRR-MM-DD">` z polską datą. Sama edycja strony nie zmienia daty projektu.
-6. **Linki** — GitHub · Devlog. Używaj sprawdzonych adresów. Devlog powinien prowadzić
-   do `projekty/<nazwa>/index.html#devlog`. Pomiń niedostępne odnośniki.
+6. **Linki** — GitHub · Devlog. Na liście projektów link „Devlog” prowadzi na początek
+   strony `projekty/<nazwa>/index.html` bez kotwicy. Pomiń niedostępne odnośniki.
 
 Po każdym `</article>`, także ostatnim, dodaj `<hr>`. Sprawdź lokalne ścieżki,
 kotwice i zgodność dat z materiałami projektu. Przy zmianie szablonu zaktualizuj
