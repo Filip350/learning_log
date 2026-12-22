@@ -38,6 +38,7 @@
           <strong>Tutorial i kursy akademickie:</strong><br>
           <a href="https://github.com/ssloy/tinyrenderer/wiki">TinyRenderer</a><br>
           <a href="https://gfxcourses.stanford.edu/cs248a/winter26/">Stanford CS248A</a><br>
+          <a href="https://www.keithschwarz.com/coursereader.pdf">Stanford CS106L (PDF)</a><br>
           <a href="https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/">MIT 6.837</a>
         </p>
         <p>
@@ -148,6 +149,30 @@
             W kursie podawałem współrzędne i… <a href="projekty/silnik-3d/devlog-2026-12-16.html" aria-label="Zobacz więcej — 2026-12-16 — A umiem to napisać bez tutoriala i AI?">zobacz więcej</a>
           </p>
         </article>
+        <hr>
+        <article>
+          <h3 id="parser-obj">2026-12-22 — Analiza parsera OBJ</h3>
+          <p>
+            Jak z pliku OBJ powstaje siatka modelu 3D? Żeby to zrozumieć, przeanalizowałem
+            trzy pliki z kursu TinyRenderer — <code>geometry.h</code>, <code>model.h</code>
+            i <a href="https://github.com/Filip350/3d_renderer/blob/8b6915cf2ac00a630074637c64c1280485896b05/model.cpp"><code>model.cpp</code></a>.
+          </p>
+          <p>
+            Program zapisuje współrzędne wierzchołków na jednej liście. Dla każdej ściany
+            zapamiętuje tylko numery wierzchołków, które ją tworzą. Żeby narysować trójkąt,
+            wystarczy odszukać na liście trzy punkty i połączyć je odcinkami.
+          </p>
+          <p>
+            Czy napisałbym już taki parser sam od zera? Jeszcze nie, ale przynajmniej
+            kod przestał być dla mnie czarną skrzynką. Więcej trudności niż sama logika
+            renderera sprawia mi teraz C++, zwłaszcza szablony, referencje i przeciążanie operatorów.
+          </p>
+          <p>
+            Zanim wrócę do pracy nad silnikiem, postanowiłem uzupełnić te braki
+            z pomocą <a href="https://www.keithschwarz.com/coursereader.pdf">materiałów do kursu CS106L na Uniwersytecie Stanforda (PDF)</a>.
+          </p>
+        </article>
+        <hr>
       </section>
     </main>
   </body>

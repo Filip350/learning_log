@@ -6,7 +6,8 @@ header.innerHTML = `
   <nav aria-label="Menu główne">
     <a href="index.html">Strona główna</a> |
     <a href="notatki.html">Notatki</a> |
-    <a href="projekty.html">Projekty</a>
+    <a href="projekty.html">Projekty</a> |
+    <a href="kursy.html">Kursy</a>
   </nav>
 `;
 

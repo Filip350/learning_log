@@ -23,6 +23,13 @@ h2 { margin-top: 1.25em; }
 h3 { margin-bottom: .45em; }
 li { margin: .3em 0; }
 
+#courses tbody:not(:has(tr)) { display: none; }
+#courses th:last-child { white-space: nowrap; width: 1%; }
+#courses td:last-child { white-space: nowrap; }
+.courses a { overflow-wrap: anywhere; }
+.course-lessons { padding-left: 2.5em; }
+.course-lessons li::marker { content: "✓ " counter(list-item) ". "; }
+
 .small, small, .note-meta { color: #555; font-size: .9rem; }
 .note-list { padding-left: 1.2em; }
 .note-body { overflow-wrap: anywhere; line-height: 1.55; }
@@ -92,7 +99,7 @@ figcaption {
 }
 
 @media (min-width: 601px) and (max-width: 1112px) {
-  body:has(#devlog) {
+  body:has(#devlog, .courses) {
     margin-inline: max(0px, (100% - 632px) / 2);
   }
 }
