@@ -7,6 +7,7 @@
     <title>CS106B — Programming Abstractions – Learning Log – Filip Praski</title>
     <link rel="stylesheet" href="styles.css">
     <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
   </head>
   <body>
     <header></header>
@@ -27,6 +28,41 @@
         </ul>
       </article>
       <hr>
+      <section id="devlog">
+        <h2>Notatki z wykładów</h2>
+        <details id="lecture-2">
+          <summary><h3 lang="en">Lecture 2 – From Python to C++</h3></summary>
+          <h4>Dołączanie nagłówków</h4>
+          <pre><code class="language-cpp">#include &lt;libraryname&gt;    // standard C++ library
+#include "libraryname.h"  // local project library</code></pre>
+          <h4>Biblioteka <code>&lt;cmath&gt;</code> Podstawowe funkcje:</h4>
+          <p>
+            <code>abs(value)</code> - wartość bezwzględna z value<br>
+            <code>ceil(value)</code> - zaokrąglenie w górę<br>
+            <code>floor(value)</code> - zaokrąglenie w dół<br>
+            <code>log10(value)</code> - logarytm o podstawie 10 z value<br>
+            <code>fmax(value1, value2)</code> - wypluwa większą liczbę od drugiej<br>
+            <code>fmin(value1, value2)</code> - wypluwa mniejszą liczbę od drugiej<br>
+            <code>pow(base, exp)</code> - wynik potęgi o podstawie "base" i wykładniku "exp"
+          </p>
+          <p>Przykłady:</p>
+          <pre><code class="language-cpp">std::pow(2, 3);
+std::pow(2, -3);
+std::pow(27, 1.0/3);</code></pre>
+          <p>2<sup>3</sup>, 2<sup>−3</sup>, ∛27</p>
+          <p>
+            <code>round(value)</code> - podaje najbliższą liczbę całkowitą, 1.4999-&gt;1, 1.5-&gt;2<br>
+            <code>sqrt(value)</code> - pierwiastek kwadratowy liczby<br>
+            <code>sin(value), cos(value), tan(value)</code> - sin,cos,tg kąta w radianach
+          </p>
+          <h4>Konkatenacja (concatenation) to łączenie ciągów znaków operatorem +.</h4>
+          <pre><code class="language-cpp">std::string s = "ab";
+s = s + "cd";  // "abcd"</code></pre>
+          <p>Zapis <code>"ab" + "cd"</code> powoduje błąd, ponieważ literały tekstowe są tablicami znaków (<code>const char[]</code>), a nie obiektami <code>std::string</code>.</p>
+          <p>Przynajmniej jeden argument musi być typu… <a href="kursy/cs106b/lecture-2.html">zobacz więcej</a></p>
+        </details>
+        <hr>
+      </section>
     </main>
   </body>
 </html>

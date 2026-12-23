@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Lecture 2 – From Python to C++ – CS106B – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do kursu">
+        <a href="kursy/cs106b/index.html#lecture-2">← CS106B · Notatki z wykładów</a>
+      </nav>
+      <article>
+        <h2 id="lecture-2" lang="en">Lecture 2 – From Python to C++</h2>
+        <h3>Dołączanie nagłówków</h3>
+        <pre><code class="language-cpp">#include &lt;libraryname&gt;    // standard C++ library
+#include "libraryname.h"  // local project library</code></pre>
+        <h3>Biblioteka <code>&lt;cmath&gt;</code> Podstawowe funkcje:</h3>
+        <p>
+          <code>abs(value)</code> - wartość bezwzględna z value<br>
+          <code>ceil(value)</code> - zaokrąglenie w górę<br>
+          <code>floor(value)</code> - zaokrąglenie w dół<br>
+          <code>log10(value)</code> - logarytm o podstawie 10 z value<br>
+          <code>fmax(value1, value2)</code> - wypluwa większą liczbę od drugiej<br>
+          <code>fmin(value1, value2)</code> - wypluwa mniejszą liczbę od drugiej<br>
+          <code>pow(base, exp)</code> - wynik potęgi o podstawie "base" i wykładniku "exp"
+        </p>
+        <p>Przykłady:</p>
+        <pre><code class="language-cpp">std::pow(2, 3);
+std::pow(2, -3);
+std::pow(27, 1.0/3);</code></pre>
+        <p>2<sup>3</sup>, 2<sup>−3</sup>, ∛27</p>
+        <p>
+          <code>round(value)</code> - podaje najbliższą liczbę całkowitą, 1.4999-&gt;1, 1.5-&gt;2<br>
+          <code>sqrt(value)</code> - pierwiastek kwadratowy liczby<br>
+          <code>sin(value), cos(value), tan(value)</code> - sin,cos,tg kąta w radianach
+        </p>
+        <h3>Konkatenacja (concatenation) to łączenie ciągów znaków operatorem +.</h3>
+        <pre><code class="language-cpp">std::string s = "ab";
+s = s + "cd";  // "abcd"</code></pre>
+        <p>Zapis <code>"ab" + "cd"</code> powoduje błąd, ponieważ literały tekstowe są tablicami znaków (<code>const char[]</code>), a nie obiektami <code>std::string</code>.</p>
+        <p>Przynajmniej jeden argument musi być typu <code>std::string</code>:</p>
+        <pre><code class="language-cpp">std::string s = std::string("ab") + "cd";</code></pre>
+        <p>Jest to przykład przeciążania operatorów (operator overloading) – działania operatora zależnego od typów jego argumentów.</p>
+        <h3>String literals vs C++ string objects</h3>
+        <p>W C++ istnieją dwa zasadniczo różne sposoby reprezentowania tekstu. Wynika to z historii języka — C++ zachował obsługę tekstu w stylu C, a jednocześnie wprowadził wygodniejszą klasę <code>std::string</code>.</p>
+        <h4>String literals – literały tekstowe</h4>
+        <pre><code class="language-cpp">"hello!"
+"1234"
+"#nailedit"</code></pre>
+        <p>Literał tekstowy jest w pamięci tablicą znaków zakończoną specjalnym znakiem <code>\0</code> (null terminator).</p>
+        <p>Przykładowo <code>"hello!"</code>:</p>
+        <pre><code class="language-cpp">0 1 2 3 4 5 6
+h e l l o ! \0</code></pre>
+        <p><code>const char[7]</code> — 7 elementów o rozmiarze jednego bajtu</p>
+        <p>Literał tekstowy:</p>
+        <ul>
+          <li>nie posiada metod,</li>
+          <li>nie może być modyfikowany,</li>
+          <li>ma rozmiar określony podczas kompilacji,</li>
+          <li>jest typem wbudowanym w język.</li>
+        </ul>
+        <p>Dlatego nie możemy napisać:</p>
+        <pre><code class="language-cpp">"hello!".length();  // Błąd</code></pre>
+        <h4>String objects – obiekty tekstowe biblioteki <code>&lt;string&gt;</code></h4>
+        <pre><code class="language-cpp">#include &lt;string&gt;
+
+std::string s = "hello!";</code></pre>
+        <p>Tutaj tworzysz obiekt klasy <code>std::string</code>, który przechowuje tekst i udostępnia metody pozwalające nim manipulować.</p>
+        <p>Obiekt <code>std::string</code> sam zarządza pamięcią i może dynamicznie zmieniać długość tekstu.</p>
+        <p>Przechowywany tekst: <code>h e l l o !</code></p>
+        <p>Dostępne metody:</p>
+        <p>
+          <code>s.length()</code> - Długość tekstu -&gt; 6<br>
+          <code>s.size()</code> - Długość tekstu -&gt; 6<br>
+          <code>s.substr(0, 3)</code> - Pobiera fragment -&gt; "hel" (start-początek,count-ilość znaków) tworząc nowy obiekt nie modyfikując oryginalnego<br>
+          <code>s.append(" world")</code> - Dopisuje tekst -&gt; "hello! world"
+        </p>
+        <p>
+          <code>s.find("e")</code> - Szuka pozycji pierwszego wystąpienia -&gt; 1<br>
+          <code>rfind()</code> - Pozycja ostatniego wystąpienia
+        </p>
+        <p>Jeśli nie znaleziono to wyskoczy stała: <code>std::string::npos</code></p>
+        <p>
+          <code>replace(start, count, newString)</code> - zastępuje fragment istniejącego tekstu innym tekstem<br>
+          <code>insert(index, str)</code> - wstawianie tekstu<br>
+          <code>s.empty()</code> - Sprawdza, czy pusty -&gt; false<br>
+          <code>s.clear()</code> - Usuwa zawartość -&gt; ""<br>
+          <code>compare(str)</code> - Porównuje dwa ciągi znaków leksykograficznie, czyli znak po znaku.
+        </p>
+        <ul>
+          <li>wartość ujemną – pierwszy tekst jest leksykograficznie mniejszy,</li>
+          <li>zero – teksty są identyczne,</li>
+          <li>wartość dodatnią – pierwszy tekst jest leksykograficznie większy.</li>
+        </ul>
+        <p>
+          <code>erase(index, length)</code> - Usuwanie tekstu
+        </p>
+        <p>Do zapisania aby zrobić notatki ze style guide-u: <a href="https://web.stanford.edu/class/archive/cs/cs106b/cs106b.1272/course/style_guide/">Style Guide</a></p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po wykładach">
+        <a href="kursy/cs106b/index.html#lecture-2">Wróć do notatek z wykładów</a>
+      </nav>
+    </main>
+  </body>
+</html>

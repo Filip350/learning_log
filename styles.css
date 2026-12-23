@@ -83,6 +83,7 @@ pre code { font-size: inherit; color: #24292f; }
 
 details { margin: 1em 0; }
 summary { cursor: pointer; }
+.courses summary > h3 { display: inline; }
 
 figure {
   margin: 1em 0;
