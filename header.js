@@ -24,3 +24,13 @@ for (const link of header.querySelectorAll("nav a")) {
     link.setAttribute("aria-current", "location");
   }
 }
+
+for (const link of document.querySelectorAll("main a[href]:not([download])")) {
+  const external = ["http:", "https:"].includes(link.protocol) && link.origin !== location.origin;
+  const attachment = /\.(pdf|png|jpe?g|webp|svg|gif)$/i.test(link.pathname);
+
+  if (external || attachment) {
+    link.target = "_blank";
+    link.relList.add("noopener");
+  }
+}
