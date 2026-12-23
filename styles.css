@@ -27,8 +27,6 @@ li { margin: .3em 0; }
 #courses th:last-child { white-space: nowrap; width: 1%; }
 #courses td:last-child { white-space: nowrap; }
 .courses a { overflow-wrap: anywhere; }
-.course-lessons { padding-left: 2.5em; }
-.course-lessons li::marker { content: "✓ " counter(list-item) ". "; }
 
 .small, small, .note-meta { color: #555; font-size: .9rem; }
 .note-list { padding-left: 1.2em; }
