@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Rozdział 2 – Instrukcje sterujące – Opus Magnum C++11 – Tom I – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do książki">
+        <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-2">← Opus Magnum C++11 – Tom I</a>
+      </nav>
+      <article>
+        <h2>Rozdział 2 – Instrukcje sterujące</h2>
+        <p>Tutaj mamy wyjaśnienie ifów.</p>
+
+        <h3>If, else</h3>
+        <p><code>bool</code> – prawda/fałsz</p>
+
+        <h4>Ciekawostka!!!</h4>
+        <p>
+          Jak jest <code>if</code> z boolem, to luz, wyjdzie <code>true</code> albo <code>false</code>.
+          Ale w niektórych programach widziałem <code>if</code> z intem i zawsze się zastanawiałem,
+          jak to dokładnie działa. Tutaj autor elegancko to opisuje. We wcześniejszych wersjach C++
+          nie było typu <code>bool</code>. Jeśli zmienna typu <code>int</code> ma wartość 0,
+          to w warunku dostaniemy <code>false</code>, a jeśli jakąkolwiek inną liczbę,
+          to <code>true</code>. Zagadka wyjaśniona xd.
+        </p>
+        <p>
+          Wartość liczbową można obliczyć w samym ifie. Mamy jakieś wyrażenie,
+          z którego wychodzi 0 albo jakakolwiek inna liczba.
+        </p>
+        <p>
+          A jeśli w warunku mamy wskaźnik? Jeśli jest pusty (<code>nullptr</code>), to będzie
+          <code>false</code>. Jeśli na coś wskazuje, to będzie <code>true</code>.
+        </p>
+
+        <h3>While</h3>
+        <p>Robi, dopóki jakiś warunek jest spełniony.</p>
+
+        <h3>Do while</h3>
+        <p>Robi przynajmniej jeden raz, sprawdza warunek i robi, dopóki warunek jest spełniony.</p>
+
+        <h3>For</h3>
+        <p>
+          Oprócz zwykłego <code>for</code> jest jeszcze coś takiego jak zakresowe
+          <code>for</code> (range-based for), ale o tym będzie później.
+        </p>
+
+        <h3>Switch</h3>
+        <p><code>case</code>, <code>default</code>, <code>break</code></p>
+        <p>
+          Tutaj coś ciekawego – <code>constexpr</code>. Na ten temat trzeba by było trochę poczytać,
+          ale autor pisze, że dzięki temu da się określić stałą, której wartość można obliczyć
+          jeszcze na etapie kompilacji.
+        </p>
+        <p>
+          <code>switch</code> działa na liczbach całkowitych i typach wyliczeniowych,
+          a <code>if</code> może porównać dwie liczby zmiennoprzecinkowe.
+          Ponadto <code>switch</code> sprawdza tylko, czy wartość jest równa którejś z tych
+          wpisanych przy <code>case</code>, za to w ifie można użyć też <code>&lt;=</code>
+          i <code>&gt;=</code>.
+        </p>
+        <p>
+          Plusy switcha – może być szybszy od serii ifów i na pierwszy rzut oka lepiej widać,
+          co robi kod.
+        </p>
+
+        <h3>Break</h3>
+        <p>
+          <code>break</code> w switchu przerywa switcha, ale możemy go też wykorzystać w pętlach
+          <code>while</code>, <code>do while</code> i <code>for</code>. Przerywa aktualnie
+          wykonywaną pętlę. Czyli jeśli mamy dwie pętle, jedna w drugiej, i breaka
+          w wewnętrznej, to przerwie tylko wewnętrzną.
+        </p>
+
+        <h3>Goto</h3>
+        <p>
+          O dziwo w C++ istnieje <code>goto</code>. Przenosi nas do etykiety oznaczonej nazwą
+          i dwukropkiem.
+        </p>
+        <p>
+          Generalnie się tego nie wykorzystuje, aleee jeśli mamy np. 3, 4 i więcej zagnieżdżonych
+          w sobie pętli, możemy łatwo je wszystkie opuścić właśnie za pomocą <code>goto</code>.
+          Wystarczy skoczyć do etykiety od razu po pętlach.
+        </p>
+
+        <h3>Continue</h3>
+        <p>
+          Pomija wszystko, co jest dalej w aktualnym obiegu pętli, i leci z następnym obiegiem.
+          To tak, jakby program skoczył od miejsca <code>continue</code> do końca pętli
+          i od tamtego miejsca wznowił działanie.
+        </p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po rozdziałach">
+        <a rel="prev" href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-1">← Rozdział 1 – Startujemy</a>
+        · <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-2">Wróć do notatek</a>
+      </nav>
+    </main>
+  </body>
+</html>

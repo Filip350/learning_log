@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Opus Magnum C++11 – Tom I – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main class="books">
+      <article>
+        <h2>Opus Magnum C++11 – Tom I</h2>
+        <p>Jerzy Grębosz</p>
+        <p>
+          Pierwszy tom „Opus magnum C++11” Jerzego Grębosza wprowadza w podstawy języka C++ –
+          od typów danych, zmiennych i operatorów, przez instrukcje sterujące i funkcje, aż po
+          wskaźniki, referencje oraz podstawy programowania obiektowego. Książka kładzie duży
+          nacisk na zrozumienie mechanizmów języka, a nie tylko naukę jego składni.
+        </p>
+      </article>
+      <hr>
+      <section id="devlog">
+        <h2>Notatki z rozdziałów</h2>
+        <details id="rozdzial-1">
+          <summary><h3>Rozdział 1 – Startujemy</h3></summary>
+          <p>W tym rozdziale w sumie nie ma za bardzo nic ciekawego. Pierwsze 2 programy, taki początek, cnie?</p>
+
+          <h4>Typy zmiennych</h4>
+          <p>
+            <code>int</code> – liczba całkowita<br>
+            <code>double</code> – liczba zmiennoprzecinkowa podwójnej precyzji
+          </p>
+          <p>Nazwy zmiennych, których nie możemy używać – str. 16.</p>
+
+          <h4>Definicja i deklaracja</h4>
+          <p>
+            Deklaracja – gdybyś zobaczył kiedyś słowo <code>dupa</code>, to wiedz,
+            że jest to obiekt typu np. <code>int</code>.
+          </p>
+          <p>
+            Definicja – zarezerwuj mi w pamięci miejsce na obiekt typu <code>int</code>
+            o nazwie <code>dupa</code>.
+          </p>
+        </details>
+        <hr>
+        <details id="rozdzial-2">
+          <summary><h3>Rozdział 2 – Instrukcje sterujące</h3></summary>
+          <p>Tutaj mamy wyjaśnienie ifów.</p>
+
+          <h4>If, else</h4>
+          <p><code>bool</code> – prawda/fałsz</p>
+
+          <h5>Ciekawostka!!!</h5>
+          <p>
+            Jak jest <code>if</code> z boolem, to luz, wyjdzie <code>true</code> albo <code>false</code>.
+            Ale w niektórych programach widziałem <code>if</code> z intem i zawsze się zastanawiałem,
+            jak to dokładnie działa. Tutaj autor elegancko to opisuje. We wcześniejszych wersjach C++
+            nie było typu <code>bool</code>. Jeśli zmienna typu <code>int</code> ma wartość 0,
+            to w warunku dostaniemy <code>false</code>, a jeśli jakąkolwiek inną liczbę,
+            to <code>true</code>. Zagadka wyjaśniona xd.
+          </p>
+          <p>
+            Wartość liczbową można obliczyć w samym ifie. Mamy jakieś wyrażenie,
+            z którego wychodzi 0 albo jakakolwiek inna liczba.
+          </p>
+          <p>
+            A jeśli w warunku mamy wskaźnik? Jeśli jest pusty (<code>nullptr</code>), to będzie
+            <code>false</code>… <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-2.html">pokaż więcej</a>
+          </p>
+        </details>
+        <hr>
+      </section>
+    </main>
+  </body>
+</html>

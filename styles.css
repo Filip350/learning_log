@@ -23,10 +23,10 @@ h2 { margin-top: 1.25em; }
 h3 { margin-bottom: .45em; }
 li { margin: .3em 0; }
 
-#courses tbody:not(:has(tr)) { display: none; }
-#courses th:last-child { white-space: nowrap; width: 1%; }
-#courses td:last-child { white-space: nowrap; }
-.courses a { overflow-wrap: anywhere; }
+:is(#courses, #books) tbody:not(:has(tr)) { display: none; }
+:is(#courses, #books) th:last-child { white-space: nowrap; width: 1%; }
+:is(#courses, #books) td:last-child { white-space: nowrap; }
+:is(.courses, .books) a { overflow-wrap: anywhere; }
 
 .small, small, .note-meta { color: #555; font-size: .9rem; }
 .note-list { padding-left: 1.2em; }
@@ -81,7 +81,7 @@ pre code { font-size: inherit; color: #24292f; }
 
 details { margin: 1em 0; }
 summary { cursor: pointer; }
-.courses summary > h3 { display: inline; }
+:is(.courses, .books) summary > h3 { display: inline; }
 
 figure {
   margin: 1em 0;
@@ -98,7 +98,7 @@ figcaption {
 }
 
 @media (min-width: 601px) and (max-width: 1112px) {
-  body:has(#devlog, .courses) {
+  body:has(#devlog, .courses, .books) {
     margin-inline: max(0px, (100% - 632px) / 2);
   }
 }
