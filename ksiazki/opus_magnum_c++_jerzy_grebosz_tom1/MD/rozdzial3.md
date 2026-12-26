@@ -167,3 +167,73 @@ void funkcja() - deklaracja ta mówi że funkcja nie będzie zwracać żadnej wa
 Słowo void może wystapić tylko w tych przypadkach mimo że jest to typ fundamentalny
 
 ## Zakres ważności nazwy obiektu a czas życia obiektu
+
+Czas życia obiektu - okres od momentu zdefiniowania (definicja - przydzielenie miejsca w pamięci) do momentu gdy przestaje on istnieć (miejsce w pamięci pozostaje zwolnione)
+
+Zakres ważności nazwy obiektu - ta część programu w którym nazwa obiektu jest znana, czyli obiekt jest dostępny (jeśli zwracamy się do niego używając jego nazwy)
+
+Różnica jest taka że obiekt może być zdefiniowany ale nazwa może nie być dostępna w konkretnym miejscu kodu (znajdujemy się poza zakresem ważności nazwy)
+
+### Zakres: lokalny
+Tam gdzie chcemy piszemy {} jesli wpiszemy w nie jakąś zmienną nie bedzie dostepna między poza nimi
+
+### Zakres: instrukcja
+Może być zakres ważności obejmujący tylko jedną instrukcję np. tak jak w for, while, if itp.
+
+### Zakres: blok funkcji
+Wszystkie etykiety goto znajdujące się wewnątrz pewnej funkcji są już spoza tej funkcji nieznane, nie można zatem wskoczyć do jakiejś funkcji z zewnątrz
+
+### Zakres: obszar pliku
+Deklarując zmienna poza blokiem funkcji w danym pliku ma ona charakter globalny dla całego pliku ale nie dla innych plików 
+
+### Zakres: obszar klasy
+Na ten temat pogadamy jeszcze w rozdziale o klasach
+
+### Zakres określony przez przestrzeń nazw
+Generalnie kiedyś było tak że jak podpinaliśmy różne biblioteki do naszego programu i niedaj boże w jednej i drugiej ktoś zrobił zmienną o tej samej nazwie no to kaplica no bo program nie wiedział jak się do tego odnieść aleee na szczęście wymyślono coś na to
+
+Tak samo jak do dwóch folderów o różnych nazwach możemy wrzucić plik z tą samą nazwą i rozszerzeniem tak samo zrobiono w c++ jak jest np. std::cout to tak jakbyśmy mieli folder std i plik cout w taki sam sposób to działa, tylko zamiast folderów mamy namespaces i już.
+
+Możemy definiować też swoje:
+
+namespace opus{
+  int x;
+}
+
+i od tej pory do tej nazwy musimy się odnośić tak: opus::x
+
+W naszym programie możemy dodawać nazwy do namespace-a stopniowo co jakiś czas dodając zmienne w taki sposób jak wyżej.
+
+W bloku namespace może też być deklaracji lub definicja funkcji czy klasy, może też być dyrektywa #include z wieloma deklaracjami
+
+Mamy też dyrektywę using
+np. `using namespace std; `
+Rozwiązuje nam to problem ciągłego pisania std:: przed czymkolwiek 
+Mówimy w ten sposób programowi że w ciągu następnych linijek bedziemy używać zmiennych klas czy funkcji z "folderu" std. 
+
+Jeśli jednak okazałoby się że nie chcemy obejmować "usingiem" wszystkich zmiennych czy funkcji z podprzestrzeni std możemy zrobić to tylko dla wybranych:
+
+```cpp
+using std::cout;
+using std::cin;
+```
+
+i wtedy mamy wybrane polecenia 
+
+## Zasłanianie nazw
+Jeśli mamy nazwę globalną w pliku a potem utworzymy taką samą lokalną nazwę w bloku to ta lokalna zasłania globalną i jest ona w tym bloku traktowana jako ta której chcemy użyć a poza blokiem już ta poprzednia globalna
+
+np.:
+```cpp
+int k = 5;
+cout << k;
+{
+  int k = 10;
+  cout << k;
+  cout << ::k;
+}
+cout << k;
+```
+Wyjdzie:5,10,5,5
+
+Pomimo tego istnieje możliwość odniesienia się do globalnej nazwy, poprzez dodanie :: przed nazwą
