@@ -237,3 +237,96 @@ cout << k;
 Wyjdzie:5,10,5,5
 
 Pomimo tego istnieje możliwość odniesienia się do globalnej nazwy, poprzez dodanie :: przed nazwą
+
+## Specyfikator (przydomek) const
+self explonatory
+
+## Przydomek constexpr
+Można powiedzieć że constexpr to taki lepszy const ale też zależy do czego jego wynik jest już wyprodukowany w kompilatorze dzięki czemu program może działać szybciej bo wynik constexpr jest znany już w czasie kompilacji programu ale podać do niego możemy tylko inny constexpr albo liczby. Przydaje się on do optymalizowania tego co ma się wykonywać tysiące razy.
+Jednak nie możemy wstawić do constexpr czegoś czego nie znamy, zmiennej consta itp. Jedynie wartości znane już na poziomie kompilowania
+
+## Obiekty register
+
+`register int i;`
+Dodając ten specyfikator mówimy kompilatorowi że zaraz będziemy potrzebować tej zmiennej do wykonania jakiejś operacji (np. tysiące razy) i żeby dał ją do specjalnej komórki pamięci do której ma możliwie najszybszy dostęp.
+
+Nie dostajemy jednak na to gwaracji wszystko zalezy na jakim komputerze i kompilatorze pracujemy jednak większość powinna uwzględnić naszą prośbę.
+
+Pamiętajmy jednak że rejest (register) nie jest to zwykły kawałek pamięci, jeśli będziemy starać się pobrać adres pamięci zmiennej register program przesunie ją do zwykłej pamięci operacyjnej i plusy z umiejscowienia zmiennej w rejestrze znikną.
+
+## Przydomek volatile
+Specyfikator ten czyt. (ulotny) mówi kompilatorowi aby za każdym razem dokładnie sprawdzał zmienną z pamięci dokładnie tam gdzie została zapisana. Ponieważ jeśli np. wyswietlimy jakąś zmienną potem zrobimy operacje na niezwiazanych z nia zmiennych, a potem znowu wyswietlimy naszą zmienną bez przydomka volatile kompilator moze uznac w sumie nic sie nie zmienilo i mogę tą zmienną pokazać z rejestru bo przed chwilą ją sobie wczytałem. no i tutaj pojawia się problem jeśli mamy np. program działający na kilku maszynach w tym samym czasie bo może się okazać że już ta zmienna się zmieniła.
+
+## Using i typedef
+
+Generalnie te dwie dyrektywy tworzą nam aliasy do typów zmiennych, w skrócie:
+
+```cpp
+typedef int napiecie; // starsza wersja
+// lub
+using napiecie = int;   // nowsza
+
+// potem mozemy z tego korzystac tak:
+napiecie nap_podlogowe = 7;
+```
+
+Po co to jest: generalnie jak mamy długie programy i odwidzi nam się stosować tego typu int który na początku założylismy tylko chcemy np. float to nie musimy zmieniac kazdej linijki tylko mozemy zmienić jedną i wszędzie ten typ się zmieni. Druga sprawa czasem po prostu łatwiej jest na to patrzeć.
+
+Do naszego zdefiniowanego typu zmiennej możemy oczywiście później dodawać przydomki np. const, volatile itp. np.: 
+`const napiecie nap_podlogowe = 7;`
+
+Te przydomki można dodawać, są jednak takie które ingerowałyby już w typ zmiennej a nie w zasady postępowania z nią np.: signed, unsigned i tych już nie można dodawać
+
+Dobrą praktyką jest też dodawanie do nazwy aliasu _t (od type) aby wiedzieć że jest to typ danych a nie jakaś zmienna obiekt czy coś innego
+
+## Typy wyliczeniowe enum
+Dobra tutaj było sporo wiedzy na temat tego jednego typu więc więcej w razie czego w książce str. 96
+
+W skrócie: 
+Stara wersja: enum
+Nowa wersja enum class
+
+Nowa eliminuje nam błędy starej gdybyśmy tworzyli dwa enumy stare i w obu byłaby taka sama wartość to mamy problem bo nie wiadomo z której korzystamy tworzą się problemy
+
+W enum class problem jest rozwiązany podobnie jak w namespaces. Przykład:
+
+```cpp
+enum class Toperacja {
+  operacja1,
+  operacja2,
+  operacja3 = 5
+};
+
+Toperacja operacja = Toperacja::operacja2;
+operacja = Toperacja::operacja3
+```
+
+Co tu się dzieje stworzyliśmy obiekt enumerowany nową formułą enum class Toperacja który ma 3 mozliwości pierwsze dwie są numerowane automatycznie: pierwsza: 0, druga: 1
+
+Potem stworzyliśmy nowy obiekt typu Toperacja o nazwie operacja i nadalismy mu wartość typu Toperacja o wartości operacja2, w nastepnej linijce zmieniamy wartość tego obiektu na trzecią wartość naszego typu enumerowanego
+
+Z ciekawych rzeczy możemy zdefiniować też aby nasz enum class był np. charem jeśli wiemy że liczby bedą w zakresie 0-255, lub innym jakim tam chcemy typem wartości całkowitych
+
+TODO: Warto też zapamiętać że normalnie nie możemy stworzyć sobie inta i w nim zapisać liczby przypisanej do danej wartości typu enumerowanego aleee da się to zrobić (wyjąć) taką liczbę przez rzutowanie ale o tym pomówimy jeszcze później
+
+## Typ auto - automatyczne rozpoznawanie typu
+No dobra to jest dosyc self-explonatory kompilator sprawdza wartość zmiennej jaką wpisaliśmy do zmiennej typu auto i automatycznie na podstawie tej wartości przypisuje czy to jest int, float czy może jeszcze coś innego
+
+Warto zapamiętać jeśli chcemy aby nasz typ auto był const albo volitale trzeba to samemu napisać przed słowem auto, samo przypisanie do typu auto consta na sprawi że nasza zmienna zdefiniowana przez auto będzie constem ppnieważ jak wiemy auto sprawdza na podstawie wartości jaka jest zmienna więc nawet jak jest to const int a wartosc jest 10 to i tak zapisze to jako int i tyle.
+
+Generalnie autor mówi że do takiego normalnego definiowania zmiennych to auto się nie wykorzystuje tylko do jakichś szablonów więc do tego jeszcze wrócimy w przyszłości.
+
+## Decltype - operator do okrreślania typu zadanego wyrażenia
+
+Naprostrzy przykład:
+```cpp
+double pi = 3.14;
+decltype(pi) fi = 1.61;
+```
+
+Czyli decltype od jakiejś zmiennej mówi nam po prostu jaki ta zmienna ma typ, dzięki temu możemy np. stworzyć kolejną zmienną z takim samym typem nawet jeśli nie wiemy jaki on jest.
+
+Ale generalnie podobno najbardziej wykorzystuje się to do programowania uogólnionego czyli do pisania kodu działającymi z obiektami typu takiego którego jeszcze nie znamy.
+
+## Alignas
+Był tu jeszcze poruszony temat tego przydomka alignas czyli wyrówanywania do parzystych miejsc w pamięci ale tak tylko przeleciałem bo nie jest to na razie aż tak wazne dla mnie

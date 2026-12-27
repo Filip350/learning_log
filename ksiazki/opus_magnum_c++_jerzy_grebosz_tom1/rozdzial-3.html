@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Rozdział 3 – Typy – Opus Magnum C++11 – Tom I – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do książki">
+        <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-3">← Opus Magnum C++11 – Tom I</a>
+      </nav>
+      <article>
+        <h2>Rozdział 3 – Typy</h2>
+        <p>Można drugi raz zadeklarować zmienną, zaczynając od słowa <code>extern</code>. Ciekawe.</p>
+
+        <h3>Typy fundamentalne</h3>
+
+        <h4>Typy przeznaczone do pracy z liczbami całkowitymi</h4>
+        <p><code>short int</code>, krócej <code>short</code><br>
+          <code>int</code><br>
+          <code>long int</code>, krócej <code>long</code><br>
+          <code>long long int</code>, krócej <code>long long</code></p>
+        <p>Specyfikatory: <code>signed</code> i <code>unsigned</code>.</p>
+
+        <h4>Typy do przechowywania znaków alfanumerycznych</h4>
+        <p><code>char</code> – jeden bajt, czyli przy 8 bitach 256 możliwych wartości<br>
+          <code>signed char</code><br>
+          <code>unsigned char</code><br>
+          <code>wchar_t</code> (wide character type) – szeroki znak. Tu wchodzą w grę litery narodowe, ogonki, chińskie znaczki itp. Rozmiar tego typu zależy od platformy.<br>
+          <code>char16_t</code> – jednostka kodowa UTF-16<br>
+          <code>char32_t</code> – jednostka kodowa UTF-32</p>
+
+        <h4>Typy zmiennoprzecinkowe</h4>
+        <p><code>float</code><br>
+          <code>double</code><br>
+          <code>long double</code></p>
+
+        <h4>Typ bool</h4>
+        <p><code>bool</code></p>
+
+        <h4>Dodatkowe informacje</h4>
+        <p>Tabela wielkości typów (w bitach i bajtach) i możliwych wartości – str. 50.</p>
+        <p><code>sizeof(wartość)</code> podaje rozmiar w bajtach.</p>
+
+        <h3>Jak poznać limity typów</h3>
+        <p>Żeby poznać limity typów, możemy skorzystać z szablonu klasy</p>
+        <pre><code class="language-cpp">std::numeric_limits&lt;nazwa_typu&gt;</code></pre>
+        <p>Żeby z niego skorzystać, musimy dodać <code>#include &lt;limits&gt;</code>.</p>
+        <p>Program do sprawdzania typów na stronach 52 i 53.</p>
+        <p>TODO: Warto do tego wrócić później, gdy będę wiedział już więcej, bo na razie nie rozumiem niektórych zapisów, np. <code>template</code>, <code>setw</code> itp.</p>
+
+        <h3>Typy o precyzyjnie żądanej szerokości</h3>
+        <p>Generalnie okazuje się, że jeśli np. pobieramy dane z urządzenia, które zapisuje liczby na 16 albo 32 bitach, a my na 64-bitowym komputerze odczytamy je po 64 bity naraz, to może nam się zrobić sieczka. I tu pomagają nam specjalnie zdefiniowane typy z biblioteki <code>&lt;cstdint&gt;</code>.</p>
+        <p>Np. <code>int8_t</code>, <code>int16_t</code>, <code>int32_t</code>, <code>int64_t</code>. Jeśli są dostępne, gwarantują nam, że liczba będzie miała dokładnie taką szerokość.</p>
+
+        <h4>O końcówce <code>_t</code></h4>
+        <p>TODO: Tutaj trzeba wrócić później, bo jest potrzebna wiedza ze strony 96.</p>
+
+        <h4>signed, unsigned, least, fast, max</h4>
+        <p>Mamy jeszcze różne opcje, dzięki którym możemy definiować typy dokładnie tak, aby spełniały nasze założenia optymalizacyjne, tak to nazwijmy.</p>
+        <p><code>uint16_t</code> – liczba całkowita bez znaku, dokładnie 16 bitów<br>
+          <code>int_least8_t</code> / <code>uint_least8_t</code> – najmniejszy typ całkowity mający co najmniej 8 bitów<br>
+          <code>int_fast16_t</code> / <code>uint_fast16_t</code> – typ wybrany pod kątem szybkości, co najmniej 16 bitów<br>
+          <code>intmax_t</code> / <code>uintmax_t</code> – typy całkowite o największym zakresie, ze znakiem i bez znaku</p>
+        <p>TODO: Są jeszcze <code>intptr_t</code> i <code>uintptr_t</code>, ale o tym mogę poczytać dopiero po przerobieniu 11. rozdziału.</p>
+        <p>Cała tabela na str. 58.</p>
+
+        <h3>Inicjalizacja – nadanie wartości w momencie narodzin</h3>
+
+        <h4>4 typy inicjalizacji</h4>
+        <pre><code class="language-cpp">int zmienna = 6;
+int zmienna(6);
+
+int zmienna{6};
+int zmienna = {6};</code></pre>
+        <p>Czemu tak? Od C++11 oprócz dotychczasowych zapisów mamy jeszcze inicjalizację z klamrami.</p>
+        <p>Pierwsza, do tej pory standardowa wersja:</p>
+        <pre><code class="language-cpp">int zmienna = 6.12;</code></pre>
+        <p>Wynik: <code>zmienna = 6</code>. Jeśli w taki sposób zainicjalizujemy zmienną, obetnie nam końcówkę i zostawi tylko 6.</p>
+        <p>Alee…</p>
+        <pre><code class="language-cpp">int zmienna{6.12};</code></pre>
+        <p>Wypluje nam błąd od razu przy kompilacji i będziemy wiedzieli, że próbujemy wsadzić do inta liczbę, która straciłaby część ułamkową.</p>
+
+        <h4>Stałe</h4>
+        <p>Tutaj jest trochę o stałych całkowitych i zmiennoprzecinkowych, ale to takie… no, może warto wiedzieć, ale nie jestem pewien, czy gdzieś realnie tego użyję. Ale okej.</p>
+
+        <h4>Stała nullptr</h4>
+        <p>Generalnie to dotyczy wskaźników, więc o tym też jeszcze będzie. Kiedyś do zapisu pustego wskaźnika używało się 0 albo <code>NULL</code>. Żeby było jasne, że chodzi o pusty wskaźnik, dodali stałą <code>nullptr</code>. Ona już dobitnie mówi, że wskaźnik po prostu na nic nie wskazuje.</p>
+        <p>TODO: Trzeba tu zrobić kolejne podejście, jak będę wiedział już więcej, bo jest to dokładnie wytłumaczone na podstawie przeciążania funkcji, czego jeszcze nie rozumiem.</p>
+
+        <h4>Stałe znakowe</h4>
+        <p>Jeden z najpopularniejszych sposobów numerowania znaków – ASCII.</p>
+
+        <h5>Znaki specjalne:</h5>
+        <p>Oprócz <code>\n</code> są też inne znaki specjalne z backslashem: <code>\b</code>, <code>\f</code>, <code>\r</code>, <code>\t</code>, <code>\v</code>, <code>\a</code>. Do sprawdzenia, co dokładnie robią, bo opisy niektórych z nich absolutnie nic mi nie mówią. „Powrót karetki”, wtf?!</p>
+        <p>Tak samo w przypadku jeśli chcielibyśmy zapisać znaki typu: \, ', ", ?. Piszemy je z backslashem: <code>'\\', '\'', '\"', '\?'</code>.</p>
+        <p>Jest jeszcze znak null o wartości 0, który zapisujemy <code>'\0'</code>.</p>
+        <p>Możemy też zapisywać znaki jako liczby, w sensie kod danego znaku ASCII ósemkowo lub szesnastkowo. Np. dla <code>'a'</code>:<br>
+          <code>'\141'</code> – ósemkowo<br>
+          <code>'\x61'</code> – szesnastkowo</p>
+        <p>Ciekawostka: chary to typy całkowite, przez co możemy robić na nich działania, np. w ASCII <code>'b' + 5</code> daje kod litery <code>'g'</code>.</p>
+
+        <h4>C-string</h4>
+        <p>Stała tekstowa (łańcuch znaków, napis, C-string) składająca się z n znaków typu <code>char</code> ma razem z końcowym zerem typ <code>const char[n+1]</code>.</p>
+
+        <h4>Regex i surowe stringi</h4>
+        <p>Surowe stringi zapisujemy tak: <code>R"(tekst)"</code>. W środku możemy wpisać <code>\ / ' "</code> dokładnie tak, jak chcemy, bez poprzedzania ich backslashem. A gdy w tekście ma wystąpić <code>)"</code>, dodajemy ogranicznik, np. <code>R"##(tekst)##"</code>.</p>
+
+        <h3>Typy złożone</h3>
+        <p>Typy złożone definiujemy na podstawie nazw typów prostych, np.:</p>
+        <pre><code class="language-cpp">int a;    // Obiekt typu int
+int b[10]; // Tablica 10 obiektów typu int</code></pre>
+
+        <h4>Lista operatorów umożliwiających tworzenie obiektów typów złożonych</h4>
+        <p><code>[]</code> – tablica obiektów danego typu<br>
+          <code>*</code> – wskaźnik na obiekt danego typu<br>
+          <code>()</code> – funkcja zwracająca wartość danego typu<br>
+          <code>&amp;</code> – referencja do obiektu danego typu</p>
+        <p>Tablica – ciąg obiektów danego typu. Można w niej zapisać np. wektor albo macierz.<br>
+          Wskaźnik – obiekt, w którym można umieścić adres innego obiektu w pamięci.<br>
+          Funkcja – podprogram wykonujący pewne zadanie.<br>
+          Referencja – przezwisko jakiegoś obiektu. Dzięki referencji tę samą zmienną można określić, używając jej drugiej nazwy.</p>
+        <pre><code class="language-cpp">int t[10];    // tablica 10-elementowa typu int
+float *p;     // wskaźnik mogący wskazać na obiekt typu float
+char func();  // funkcja zwracająca jako rezultat wykonania obiekt typu char</code></pre>
+        <p>Więcej o tych operatorach później…</p>
+
+        <h3>Typ void</h3>
+        <p>Według słownika – próżny. I trochę też tak działa.</p>
+        <p><code>void *p;</code> – p to wskaźnik na obiekt nieznanego typu.<br>
+          <code>void funkcja();</code> – ta deklaracja mówi, że funkcja nie będzie zwracać żadnej wartości.</p>
+        <p>Mimo że <code>void</code> to typ fundamentalny, nie można utworzyć obiektu typu <code>void</code>.</p>
+
+        <h3>Zakres ważności nazwy obiektu a czas życia obiektu</h3>
+        <p>Czas życia obiektu – okres od momentu, gdy obiekt zaczyna istnieć, zwykle po zakończeniu inicjalizacji, do momentu, gdy przestaje istnieć.</p>
+        <p>Zakres ważności nazwy obiektu – ta część programu, w której nazwa obiektu jest znana, czyli możemy się do niego odwołać, używając jego nazwy.</p>
+        <p>Różnica jest taka, że obiekt może nadal istnieć, ale jego nazwa może nie być dostępna w konkretnym miejscu kodu. Znajdujemy się poza zakresem ważności nazwy.</p>
+
+        <h4>Zakres: lokalny</h4>
+        <p>Tam, gdzie chcemy, piszemy <code>{}</code>. Jeśli zdefiniujemy w nich zmienną, jej nazwa nie będzie dostępna poza nimi.</p>
+
+        <h4>Zakres: instrukcja</h4>
+        <p>Zakres ważności może obejmować tylko jedną instrukcję, np. <code>for</code>, <code>while</code>, <code>if</code> itp.</p>
+
+        <h4>Zakres: blok funkcji</h4>
+        <p>Wszystkie etykiety <code>goto</code> znajdujące się wewnątrz pewnej funkcji są poza nią nieznane. Nie można zatem wskoczyć do jakiejś funkcji z zewnątrz.</p>
+
+        <h4>Zakres: obszar pliku</h4>
+        <p>Jeśli zadeklarujemy zmienną w globalnej przestrzeni nazw, jej nazwa jest widoczna od miejsca deklaracji do końca pliku, o ile nic jej nie zasłoni. Samo to, że zadeklarowaliśmy ją w jednym pliku, nie sprawia, że jej nazwa jest znana w innych plikach.</p>
+
+        <h4>Zakres: obszar klasy</h4>
+        <p>Na ten temat pogadamy jeszcze w rozdziale o klasach.</p>
+
+        <h4>Zakres określony przez przestrzeń nazw</h4>
+        <p>Generalnie kiedyś było tak, że jak podpinaliśmy różne biblioteki do naszego programu i nie daj Boże w jednej i drugiej ktoś zrobił zmienną o tej samej nazwie, no to kaplica. No bo skąd program miał wiedzieć, o którą chodzi? Alee na szczęście wymyślono coś na to.</p>
+        <p>Do dwóch folderów o różnych nazwach możemy wrzucić plik z tą samą nazwą i rozszerzeniem. Podobnie zrobiono w C++. Jak jest np. <code>std::cout</code>, to tak, jakbyśmy mieli folder <code>std</code> i plik <code>cout</code>. Tylko zamiast folderów mamy namespaces i już.</p>
+        <p>Możemy definiować też swoje:</p>
+        <pre><code class="language-cpp">namespace opus {
+  int x;
+}</code></pre>
+        <p>I od tej pory z zewnątrz możemy się odwołać do tej zmiennej tak: <code>opus::x</code>.</p>
+        <p>W naszym programie możemy dodawać nazwy do namespace’a stopniowo, co jakiś czas dodając zmienne w taki sposób jak wyżej.</p>
+        <p>W bloku <code>namespace</code> może też być deklaracja lub definicja funkcji czy klasy. Może też być dyrektywa <code>#include</code> wstawiająca wiele deklaracji.</p>
+        <p>Mamy też dyrektywę <code>using</code>, np. <code>using namespace std;</code>. Rozwiązuje nam to problem ciągłego pisania <code>std::</code> przed czymkolwiek. Mówimy w ten sposób programowi, że w następnych linijkach będziemy używać zmiennych, klas czy funkcji z „folderu” <code>std</code>.</p>
+        <p>Jeśli jednak okazałoby się, że nie chcemy obejmować „usingiem” wszystkich nazw z przestrzeni <code>std</code>, możemy zrobić to tylko dla wybranych:</p>
+        <pre><code class="language-cpp">using std::cout;
+using std::cin;</code></pre>
+        <p>I wtedy mamy wybrane nazwy.</p>
+
+        <h3>Zasłanianie nazw</h3>
+        <p>Jeśli mamy nazwę globalną w pliku, a potem utworzymy taką samą lokalną nazwę w bloku, to ta lokalna zasłania globalną. W tym bloku jest traktowana jako ta, której chcemy użyć, a poza blokiem już ta poprzednia, globalna.</p>
+        <p>Np. dla globalnego <code>k</code> i bloku wewnątrz funkcji:</p>
+        <pre><code class="language-cpp">int k = 5;
+
+int main() {
+  using std::cout;
+  cout &lt;&lt; k;
+  {
+    int k = 10;
+    cout &lt;&lt; k;
+    cout &lt;&lt; ::k;
+  }
+  cout &lt;&lt; k;
+}</code></pre>
+        <p>Wyjdzie po kolei 5, 10, 5, 5. Bez separatorów zobaczymy <code>51055</code>.</p>
+        <p>Pomimo zasłonięcia nazwy można się odnieść do globalnej zmiennej, dodając <code>::</code> przed nazwą.</p>
+
+        <h3>Specyfikator (przydomek) const</h3>
+        <p>Self-explanatory.</p>
+
+        <h3>Przydomek constexpr</h3>
+        <p>Można powiedzieć, że <code>constexpr</code> to taki lepszy <code>const</code>, ale też zależy, do czego. Wartość zmiennej <code>constexpr</code> musi być znana już w czasie kompilacji. Przydaje się to, gdy jakieś obliczenie miałoby się powtarzać tysiące razy.</p>
+        <p>Nie możemy do takiej zmiennej wstawić czegoś, czego jeszcze nie znamy. Samo <code>const</code> nie gwarantuje, że wartość jest znana na etapie kompilacji.</p>
+
+        <h3>Obiekty register</h3>
+        <p><code>register int i;</code></p>
+        <p>W C++11, dodając ten specyfikator, podpowiadamy kompilatorowi, że będziemy często potrzebować tej zmiennej do wykonania jakiejś operacji (np. tysiące razy) i żeby dał ją do rejestru, do którego procesor ma szybki dostęp.</p>
+        <p>Nie dostajemy jednak na to gwarancji. Wszystko zależy od komputera i kompilatora.</p>
+        <p>Pamiętajmy też, że rejestr (register) to nie jest zwykły kawałek pamięci. Jeśli będziemy chcieli pobrać adres zmiennej, kompilator może potrzebować dla niej miejsca w pamięci, a wtedy plusy z trzymania jej w rejestrze mogą zniknąć.</p>
+
+        <h3>Przydomek volatile</h3>
+        <p>Specyfikator <code>volatile</code> (ulotny) mówi kompilatorowi, żeby nie pomijał odczytów i zapisów tej zmiennej. Jeśli np. wyświetlimy jakąś zmienną, potem zrobimy operacje na niezwiązanych z nią zmiennych, a potem znowu ją wyświetlimy, to bez <code>volatile</code> kompilator może uznać, że w sumie nic się nie zmieniło i może pokazać tę wartość z rejestru, bo przed chwilą ją sobie wczytał.</p>
+        <p>No i tutaj pojawia się problem, jeśli wartość może się zmienić poza programem. Przy kilku maszynach działających w tym samym czasie samo <code>volatile</code> nie zapewni nam synchronizacji.</p>
+
+        <h3>Using i typedef</h3>
+        <p>Generalnie te dwa zapisy tworzą nam aliasy typów. W skrócie:</p>
+        <pre><code class="language-cpp">typedef int napiecie; // starsza wersja
+// lub
+using napiecie = int;   // nowsza
+
+// potem możemy z tego korzystać tak:
+napiecie nap_podlogowe = 7;</code></pre>
+        <p>Po co to jest? Generalnie jak mamy długi program i odwidzi nam się stosować ten typ <code>int</code>, który na początku założyliśmy, bo chcemy np. <code>float</code>, to nie musimy zmieniać każdej linijki. Możemy zmienić jedną i wszędzie, gdzie użyliśmy aliasu, typ się zmieni. Druga sprawa, czasem po prostu łatwiej jest na to patrzeć.</p>
+        <p>Do naszego aliasu możemy oczywiście później dodawać przydomki, np. <code>const</code>, <code>volatile</code> itp.</p>
+        <pre><code class="language-cpp">const napiecie nap_podlogowe = 7;</code></pre>
+        <p>Są jednak takie, które ingerowałyby już w sam typ zmiennej, a nie w zasady postępowania z nią, np. <code>signed</code>, <code>unsigned</code>. Tych już nie można dodawać do aliasu.</p>
+        <p>Do nazwy aliasu można też dodać <code>_t</code> (od type), żeby było wiadomo, że jest to typ danych, a nie jakaś zmienna, obiekt czy coś innego.</p>
+
+        <h3>Typy wyliczeniowe enum</h3>
+        <p>Dobra, tutaj było sporo wiedzy na temat tego jednego typu, więc więcej w razie czego w książce na str. 96.</p>
+        <p>W skrócie:<br>
+          Stara wersja: <code>enum</code><br>
+          Nowa wersja: <code>enum class</code></p>
+        <p>Gdybyśmy stworzyli w tym samym zakresie dwa stare enumy i w obu byłaby taka sama nazwa wartości, to mamy problem, bo nie wiadomo, z której korzystamy.</p>
+        <p>W <code>enum class</code> problem jest rozwiązany podobnie jak w namespaces. Przykład:</p>
+        <pre><code class="language-cpp">enum class Toperacja {
+  operacja1,
+  operacja2,
+  operacja3 = 5
+};
+
+Toperacja operacja = Toperacja::operacja2;
+operacja = Toperacja::operacja3;</code></pre>
+        <p>Co tu się dzieje? Stworzyliśmy typ wyliczeniowy <code>Toperacja</code> nową formułą <code>enum class</code>. Mamy 3 możliwości. Pierwsze dwie są numerowane automatycznie, pierwsza ma 0, druga 1. Trzeciej przypisaliśmy 5.</p>
+        <p>Potem stworzyliśmy obiekt typu <code>Toperacja</code> o nazwie <code>operacja</code> i nadaliśmy mu wartość <code>Toperacja::operacja2</code>. W następnej linijce zmieniamy wartość tego obiektu na trzecią wartość naszego typu wyliczeniowego.</p>
+        <p>Z ciekawych rzeczy, możemy też określić typ bazowy naszego <code>enum class</code>, np. <code>unsigned char</code>, jeśli wiemy, że liczby będą w zakresie 0–255, lub inny typ całkowity, w którym się zmieszczą.</p>
+        <p>TODO: Warto zapamiętać, że nie możemy tak po prostu stworzyć sobie inta i przypisać mu wartości z <code>enum class</code>. Aleee da się „wyjąć” taką liczbę przez rzutowanie. O tym pomówimy jeszcze później.</p>
+
+        <h3>Typ auto – automatyczne rozpoznawanie typu</h3>
+        <p>No dobra, to jest dosyć self-explanatory. Kompilator na podstawie wyrażenia, którym inicjalizujemy zmienną z <code>auto</code>, rozpoznaje, czy to jest <code>int</code>, <code>float</code>, czy może jeszcze coś innego.</p>
+        <p>Warto zapamiętać, że jeśli chcemy, żeby nasza kopia była <code>const</code> albo <code>volatile</code>, trzeba to samemu napisać przed słowem <code>auto</code>. Samo skopiowanie wartości z consta nie sprawi, że nasza zmienna zdefiniowana przez <code>auto</code> będzie constem. Nawet jak mamy <code>const int</code> o wartości 10, to kopia z samym <code>auto</code> będzie typu <code>int</code> i tyle.</p>
+        <p>Generalnie autor mówi o używaniu <code>auto</code> przede wszystkim przy szablonach, więc do tego jeszcze wrócimy w przyszłości.</p>
+
+        <h3>Decltype – operator do określania typu zadanego wyrażenia</h3>
+        <p>Najprostszy przykład:</p>
+        <pre><code class="language-cpp">double pi = 3.14;
+decltype(pi) fi = 1.61;</code></pre>
+        <p>Czyli <code>decltype</code> od nazwy zmiennej mówi nam po prostu, jaki ta zmienna ma typ. Dzięki temu możemy np. stworzyć kolejną zmienną z takim samym typem, nawet jeśli nie wiemy, jaki on jest.</p>
+        <p>Ale generalnie podobno najbardziej wykorzystuje się to do programowania uogólnionego, czyli do pisania kodu działającego z obiektami typu, którego jeszcze nie znamy.</p>
+
+        <h3>Alignas</h3>
+        <p>Był tu jeszcze poruszony temat przydomka <code>alignas</code>, czyli określania wyrównania obiektu w pamięci, ale tak tylko przeleciałem, bo na razie nie jest to dla mnie aż tak ważne.</p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po rozdziałach">
+        <a rel="prev" href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-2.html">← Rozdział 2 – Instrukcje sterujące</a>
+        · <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-3">Wróć do notatek</a>
+      </nav>
+    </main>
+  </body>
+</html>

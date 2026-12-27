@@ -17,7 +17,7 @@
           <thead>
             <tr>
               <th scope="col">Książka</th>
-              <th scope="col">Status</th>
+              <th scope="col">Postęp</th>
             </tr>
           </thead>
           <tbody id="w-trakcie">
@@ -26,12 +26,25 @@
                 <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html">Opus Magnum C++11 – Tom I</a>
                 <small>Jerzy Grębosz</small>
               </td>
-              <td>W trakcie</td>
+              <td class="reading-progress">
+                <span class="read">119</span> / <span class="total">600</span> stron
+                <small></small>
+              </td>
             </tr>
           </tbody>
           <tbody id="ukonczone"></tbody>
         </table>
       </section>
     </main>
+    <script>
+      const percent = new Intl.NumberFormat("pl-PL", {
+        style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1
+      });
+      for (const cell of document.querySelectorAll(".reading-progress")) {
+        const read = Number(cell.querySelector(".read").textContent);
+        const total = Number(cell.querySelector(".total").textContent);
+        if (total > 0) cell.querySelector("small").textContent = percent.format(read / total);
+      }
+    </script>
   </body>
 </html>
