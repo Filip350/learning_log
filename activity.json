@@ -2,6 +2,12 @@
   {
     "date": "2026-12-27",
     "category": "Książki",
+    "title": "Opus Magnum C++11 – Rozdział 4",
+    "url": "ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-4.html"
+  },
+  {
+    "date": "2026-12-27",
+    "category": "Książki",
     "title": "Opus Magnum C++11 – Rozdział 3",
     "url": "ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-3.html"
   },
@@ -10,5 +16,83 @@
     "category": "Notatki",
     "title": "Darmowe zasoby akademickie – PW i UW",
     "url": "notatki/darmowe-zasoby-akademickie-pw-i-uw.html"
+  },
+  {
+    "date": "2026-12-26",
+    "category": "Książki",
+    "title": "Opus Magnum C++11 – Rozdział 2",
+    "url": "ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-2.html"
+  },
+  {
+    "date": "2026-12-26",
+    "category": "Książki",
+    "title": "Opus Magnum C++11 – Rozdział 1",
+    "url": "ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-1"
+  },
+  {
+    "date": "2026-12-24",
+    "category": "Kursy",
+    "title": "CS106B – Lecture 2 – From Python to C++",
+    "url": "kursy/cs106b/lecture-2.html"
+  },
+  {
+    "date": "2026-12-23",
+    "category": "Kursy",
+    "title": "CS106L – Lecture 2 – Types and Structs",
+    "url": "kursy/cs106l/index.html#lecture-2"
+  },
+  {
+    "date": "2026-12-23",
+    "category": "Kursy",
+    "title": "CS106L – Lecture 1 – Welcome",
+    "url": "kursy/cs106l/index.html#lecture-1"
+  },
+  {
+    "date": "2026-12-22",
+    "category": "Projekty",
+    "title": "Silnik grafiki 3D – Analiza parsera OBJ",
+    "url": "projekty/silnik-3d/index.html#parser-obj"
+  },
+  {
+    "date": "2026-12-21",
+    "category": "Notatki",
+    "title": "Projekty edukacyjne – budowanie od podstaw",
+    "url": "notatki/projekty-edukacyjne.html"
+  },
+  {
+    "date": "2026-12-21",
+    "category": "Notatki",
+    "title": "Darmowe zasoby akademickie – Stanford, Harvard i MIT",
+    "url": "notatki/darmowe-zasoby-akademickie.html"
+  },
+  {
+    "date": "2026-12-16",
+    "category": "Projekty",
+    "title": "Silnik grafiki 3D – A umiem to napisać bez tutoriala i AI?",
+    "url": "projekty/silnik-3d/devlog-2026-12-16.html"
+  },
+  {
+    "date": "2026-12-15",
+    "category": "Projekty",
+    "title": "Silnik grafiki 3D – Jak obraz jest zapisany w pliku i przechowywany w pamięci?",
+    "url": "projekty/silnik-3d/devlog-2026-12-15.html"
+  },
+  {
+    "date": "2026-12-14",
+    "category": "Projekty",
+    "title": "Silnik grafiki 3D – Od rysowania odcinka do pierwszego modelu 3D",
+    "url": "projekty/silnik-3d/devlog-2026-12-14.html"
+  },
+  {
+    "date": "2026-12-13",
+    "category": "Notatki",
+    "title": "Analiza rynku IT – docelowe firmy i kierunek rozwoju",
+    "url": "notatki/analiza-rynku-it.html"
+  },
+  {
+    "date": "2026-12-13",
+    "category": "Projekty",
+    "title": "Silnik grafiki 3D – Pierwszy piksel i podstawy C++",
+    "url": "projekty/silnik-3d/devlog-2026-12-13.html"
   }
 ]

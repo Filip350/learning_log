@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Rozdział 4 – Operatory – Opus Magnum C++11 – Tom I – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do książki">
+        <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-4">← Opus Magnum C++11 – Tom I</a>
+      </nav>
+      <article>
+        <h2>Rozdział 4 – Operatory</h2>
+
+        <h3>Operatory fundamentalne</h3>
+        <p>Na samym początku mamy podstawowe operatory dwuargumentowe: <code>+</code>, <code>-</code>, <code>/</code>, <code>*</code>, <code>%</code>.</p>
+        <p>Następnie mamy dwa operatory jednoargumentowe: <code>-</code>, <code>+</code>.</p>
+        <p>Operator przypisania: <code>=</code>.</p>
+        <p>Kolejność wykonywania tych działań arytmetycznych jest taka jak w matematyce.</p>
+        <p>Operatory porównania: <code>&lt;=</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&gt;</code>, <code>==</code>, <code>!=</code>.</p>
+        <p>Operatory sumy logicznej oraz iloczynu logicznego:</p>
+        <p><code>||</code> – suma logiczna (LUB, alternatywa)<br>
+          <code>&amp;&amp;</code> – iloczyn logiczny (I, koniunkcja)</p>
+        <p>W C++11 możemy też zapisać je słownie jako <code>or</code> i <code>and</code>.</p>
+        <p><code>!</code> – operator negacji. W C++11 dopuszczalne jest też <code>not</code>.</p>
+
+        <h3>Operatory bitowe</h3>
+
+        <h4>Trochę teorii</h4>
+        <p>Słowo maszynowe (ang. machine word) i bajt to dwie różne jednostki.</p>
+        <ul>
+          <li>Bajt – jednostka informacji, która we współczesnych komputerach składa się z 8 bitów.</li>
+          <li>Słowo maszynowe – jednostka danych o rozmiarze charakterystycznym dla danej architektury procesora, związana m.in. z szerokością jego rejestrów i wykonywanych operacji.</li>
+        </ul>
+        <table>
+          <thead><tr><th scope="col">Jednostka</th><th scope="col">Rozmiar</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bajt</th><td>8 bitów · 1 B</td></tr>
+            <tr><th scope="row">Słowo 16-bitowe</th><td>16 bitów · 2 B</td></tr>
+            <tr><th scope="row">Słowo 32-bitowe</th><td>32 bitów · 4 B</td></tr>
+            <tr><th scope="row">Słowo 64-bitowe</th><td>64 bitów · 8 B</td></tr>
+          </tbody>
+        </table>
+
+        <h4>Same operatory</h4>
+        <p><code>&lt;&lt;</code> – przesunięcie w lewo<br>
+          <code>&gt;&gt;</code> – przesunięcie w prawo<br>
+          <code>&amp;</code> – bitowy iloczyn logiczny (bitowa koniunkcja)<br>
+          <code>|</code> – bitowa suma logiczna (bitowa alternatywa)<br>
+          <code>^</code> – bitowa różnica symetryczna (bitowe exclusive or)<br>
+          <code>~</code> – bitowa negacja</p>
+
+        <h4>Przesunięcie w lewo</h4>
+        <p>Przykład dla 16-bitowego <code>short</code> i 32-bitowego <code>int</code> przy zachowaniu dolnych 16 bitów:</p>
+        <pre><code class="language-cpp">short int b = 0x40f2;
+short int w = b &lt;&lt; 3;
+
+// b: 0100 0000 1111 0010
+// w: 0000 0111 1001 0000</code></pre>
+        <p>Jeśli chcielibyśmy zmienić samą liczbę <code>b</code>, możemy to zrobić bardzo prosto. Zapis <code>b &lt;&lt;= 3;</code> jest tutaj równoważny <code>b = b &lt;&lt; 3;</code>.</p>
+
+        <h4>Przesunięcie w prawo</h4>
+        <p>Analogicznie, tylko tym razem przesuwamy inną liczbę o 3 bity w prawo:</p>
+        <pre><code class="language-cpp">short int b = 0x0ff0;
+short int w = b &gt;&gt; 3;
+
+// b: 0000 1111 1111 0000
+// w: 0000 0001 1111 1110</code></pre>
+        <p>Zostaje jeszcze kwestia <code>signed</code> i <code>unsigned</code>. No bo w <code>unsigned</code> liczby nie mogą być ujemne. Muszę doczytać, jak dokładnie w C++11 zachowuje się przesunięcie w prawo, gdy mamy liczbę ujemną.</p>
+
+        <h4>Bitowe operatory sumy, iloczynu, negacji i różnicy symetrycznej</h4>
+        <p>Generalnie autor się tu bardzo nie rozpisuje. Przykłady są na str. 130.</p>
+        <p>TODO: Musiałbym lepiej doczytać o tych operacjach na bitach, bo oprócz negacji niewiele mi to mówi. W sensie wiem coś tam, ale czemu akurat te bity zamieniły się w inne w koniunkcji, alternatywie i XOR-ze? Nie wiem, bo nie jestem dobry w liczeniu dwójkowym xd.</p>
+
+        <h3>Różnica między operatorami logicznymi i bitowymi</h3>
+        <p>Na str. 131 i 132 są fajne obrazki pokazujące, jak to działa.</p>
+        <p>TODO: Ćwiczenie 12 na str. 152 do zrobienia.</p>
+
+        <h3>Pozostałe operatory przypisania</h3>
+        <p><code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>&gt;&gt;=</code>, <code>&lt;&lt;=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code></p>
+        <p>Ciekawostka: dla liczb nieujemnych, jeśli wynik się mieści, przesunięcie w lewo o n bitów odpowiada mnożeniu przez 2ⁿ. Np.:</p>
+        <p><code>3 &lt;&lt; 1</code> daje 6<br>
+          <code>3 &lt;&lt; 2</code> daje 12</p>
+        <p>Przesunięcie w prawo o n bitów odpowiada wtedy dzieleniu całkowitemu przez 2ⁿ. Np.:</p>
+        <p><code>6 &gt;&gt; 1</code> daje 3<br>
+          <code>12 &gt;&gt; 2</code> daje 3</p>
+        <p>Kompilator sam potrafi wychwycić, gdzie robimy takie mnożenie, i zoptymalizować nasz program.</p>
+
+        <h3>Operator uzyskiwania adresu <code>&amp;</code></h3>
+        <p>Generalnie tym operatorem możemy uzyskać adres zmiennej <code>x</code> w pamięci:</p>
+        <pre><code class="language-cpp">double x;
+&amp;x;</code></pre>
+        <p>W przypadku <code>&amp;x</code> mamy dwie informacje:</p>
+        <ul>
+          <li>adres, czyli gdzie w pamięci zaczyna się obiekt,</li>
+          <li>typ obiektu, na który wskazujemy.</li>
+        </ul>
+        <p>Tutaj dostajemy wskaźnik typu <code>double*</code>. Adres mówi nam gdzie, a typ wskaźnika mówi, że pod tym adresem spodziewamy się obiektu typu <code>double</code>.</p>
+
+        <h3>Wyrażenie warunkowe</h3>
+        <p>Przykład:</p>
+        <pre><code class="language-cpp">(n &gt; 4) ? 15 : 10</code></pre>
+        <p><code>15</code> – gdy warunek jest prawdziwy (<code>true</code>)<br>
+          <code>10</code> – gdy jest fałszywy (<code>false</code>)</p>
+        <p>Całkiem wygodne, bo wynik takiego wyrażenia można np. zapakować do zmiennej.</p>
+
+        <h3>Operator <code>sizeof</code></h3>
+        <p>Podaje nam rozmiar typu albo obiektu w bajtach.</p>
+        <p><code>sizeof(nazwa_typu)</code><br>
+          <code>sizeof(nazwa_obiektu)</code></p>
+
+        <h3>Operator <code>noexcept</code></h3>
+        <p>Jest jakiś operator <code>noexcept</code>, ale autor napisał, że o nim później.</p>
+
+        <h3>Deklaracja <code>static_assert</code></h3>
+        <p>Chyba najłatwiej opisać to tak: jeszcze w czasie kompilacji upewnij się, że… A jeśli tak nie jest, to alarmuj następującym komunikatem błędu kompilacji.</p>
+        <pre><code class="language-cpp">static_assert(bool_constexpr, "tekst informacyjny");</code></pre>
+
+        <h3>Operator <code>alignof</code></h3>
+        <p>TODO: Do tego można wrócić później, bo jak sam autor podaje, ten operator wyrównania przydaje się bardzo rzadko. Podobna sprawa jak z <code>alignas</code>. W sumie warto byłoby wrócić do obu, jak już zejdę głębiej w to, jak dokładnie działa pamięć komputera.</p>
+
+        <h3>Operatory rzutowania</h3>
+        <p>Operatory rzutowania, czyli jawnego przekształcania typu.</p>
+
+        <h4>Rzutowanie według niezalecanych sposobów</h4>
+        <p><code>(nazwa_innego_typu)wartość</code>, np. <code>(int)3.14</code><br>
+          <code>nazwa_innego_typu(wartość)</code>, np. <code>int(3.14)</code></p>
+        <p>Na przykładzie:</p>
+        <pre><code class="language-cpp">int duzy = 0xffff;
+char maly;
+maly = (char)duzy;</code></pre>
+        <p>Przy 8-bitowym <code>char</code> w tym przykładzie zostaje nam <code>0xff</code>. W związku z tym, że char mieści mniej informacji, nasz int został obcięty do wielkości chara. To, jaką liczbę reprezentuje osiem jedynek, zależy od tego, czy <code>char</code> jest ze znakiem.</p>
+
+        <h4>Rzutowanie za pomocą nowych operatorów</h4>
+        <p>Powyższe sposoby pozwalają na sporo różnych konwersji. Żeby trochę złagodzić tę broń, w C++ mamy specjalne operatory do różnych rodzajów rzutowania:</p>
+        <pre><code class="language-cpp">static_cast&lt;nazwa_innego_typu&gt;(wyrażenie)
+const_cast&lt;nazwa_innego_typu&gt;(wyrażenie)
+dynamic_cast&lt;nazwa_innego_typu&gt;(wyrażenie)
+reinterpret_cast&lt;nazwa_innego_typu&gt;(wyrażenie)</code></pre>
+
+        <h5>Operator <code>static_cast</code></h5>
+        <p>W sytuacjach, gdy konwersja i tak by nastąpiła, możemy przez <code>static_cast</code> pokazać, że robimy ją świadomie, i pozbyć się ostrzeżenia kompilatora. Mamy konwersje:</p>
+        <ul>
+          <li>stratne, np. z <code>float</code> o wartości <code>3.14f</code> na <code>int</code> o wartości <code>3</code>,</li>
+          <li>bezstratne, np. z <code>int</code> o wartości <code>1</code> na <code>float</code> o wartości <code>1.0f</code>.</li>
+        </ul>
+        <p>Kompilator sprawdza, czy dana konwersja jest dozwolona. Odpowiedzialność za to, czy ma sens, bierzemy na siebie.</p>
+        <p>TODO: Na str. 144 i 145 jest sensowniejsze rozwinięcie, ale trzeba już wiedzieć coś, co będzie dopiero później w książce. Można do tego wrócić następnym razem.</p>
+
+        <h5>Operator <code>const_cast</code></h5>
+        <p>Okej, nie czaję do końca, jak to działa. Więcej o tym też będzie później. Generalnie chodzi o te przydomki <code>const</code> i <code>volatile</code>. Możemy mieć wskaźnik na stałą, ale nie możemy przez niego zmienić jej wartości. W zapisie poniżej zdejmujemy <code>const</code> z typu wskazywanego obiektu:</p>
+        <pre><code class="language-cpp">const_cast&lt;typ_bez_const*&gt;(wskaznik_na_const)</code></pre>
+        <p>Jeśli sam obiekt od początku był stały, próba zmiany go w ten sposób to niezdefiniowane zachowanie. No ale to tyle, co zrozumiałem. Nie wiem jeszcze, jak to do końca działa.</p>
+
+        <h5>Operator <code>dynamic_cast</code></h5>
+        <p>Przy <code>static_cast</code> mieliśmy np. opcję zrobienia stratnej konwersji na własne ryzyko. Tutaj przy rzutowaniu wskaźnika z klasy bazowej na pochodną <code>dynamic_cast</code> sprawdza w trakcie działania programu, czy obiekt pasuje do żądanego typu. Jeśli nie, dostajemy pusty wskaźnik.</p>
+        <p>Więcej na ten temat później.</p>
+
+        <h5>Operator <code>reinterpret_cast</code></h5>
+        <p>Generalnie ten operator służy m.in. do zmiany typu wskaźnika.</p>
+        <p>Przykład. Załóżmy, że w <code>adr_char</code> mamy adres obiektu typu <code>char</code>, a <code>adr_walec</code> to wskaźnik na obiekt typu <code>walec_drogowy</code>.</p>
+        <p>Kompilator nie dopuści do takiej sytuacji:</p>
+        <pre><code class="language-cpp">adr_walec = adr_char;</code></pre>
+        <p>Natomiast pozwoli na to na naszą odpowiedzialność:</p>
+        <pre><code class="language-cpp">adr_walec = reinterpret_cast&lt;walec_drogowy*&gt;(adr_char);</code></pre>
+        <p>Samym rzutowaniem nie zrobimy z chara walca drogowego. Generalnie ten zapis przypomina stare sposoby rzutowania, ale przynajmniej łatwo go znaleźć.</p>
+
+        <h3>Operator przecinek</h3>
+        <p>To jest ciekawy operator. Chyba istnieje tylko po to, żeby zrobić psikusa wykładowcy sprawdzającemu naszą pracę xd. Generalnie jeśli połączymy kilka wyrażeń operatorem przecinka, to wartością całości jest ostatnia rzecz po przecinku, najbardziej z prawej xd.</p>
+        <p>Zatem:</p>
+        <pre><code class="language-cpp">(2 + 4, a * 4, 3 &lt; 6, 77 + 2)</code></pre>
+        <p>Wartością będzie 79.</p>
+
+        <h3>Priorytety operatorów</h3>
+        <p>Tabela na str. 149. Operatory należące do tej samej grupy mają taki sam priorytet.</p>
+
+        <h3>Łączność operatorów</h3>
+        <p>Raczej taka self-explanatory rzecz, ale można zawsze wrócić na str. 151.</p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po rozdziałach">
+        <a rel="prev" href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-3.html">← Rozdział 3 – Typy</a>
+        · <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-4">Wróć do notatek</a>
+      </nav>
+    </main>
+  </body>
+</html>

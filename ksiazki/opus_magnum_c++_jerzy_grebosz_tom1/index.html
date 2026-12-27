@@ -107,6 +107,43 @@
           <p><code>sizeof(wartość)</code> podaje rozmiar w bajtach… <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-3.html">pokaż więcej</a></p>
         </details>
         <hr>
+        <details id="rozdzial-4">
+          <summary><h3>Rozdział 4 – Operatory</h3></summary>
+          <h4>Operatory fundamentalne</h4>
+          <p>Na samym początku mamy podstawowe operatory dwuargumentowe: <code>+</code>, <code>-</code>, <code>/</code>, <code>*</code>, <code>%</code>.</p>
+          <p>Następnie mamy dwa operatory jednoargumentowe: <code>-</code>, <code>+</code>.</p>
+          <p>Operator przypisania: <code>=</code>.</p>
+          <p>Kolejność wykonywania tych działań arytmetycznych jest taka jak w matematyce.</p>
+          <p>Operatory porównania: <code>&lt;=</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&gt;</code>, <code>==</code>, <code>!=</code>.</p>
+          <p>Operatory sumy logicznej oraz iloczynu logicznego:</p>
+          <p><code>||</code> – suma logiczna (LUB, alternatywa)<br>
+            <code>&amp;&amp;</code> – iloczyn logiczny (I, koniunkcja)</p>
+          <p>W C++11 możemy też zapisać je słownie jako <code>or</code> i <code>and</code>.</p>
+          <p><code>!</code> – operator negacji. W C++11 dopuszczalne jest też <code>not</code>.</p>
+
+          <h4>Operatory bitowe</h4>
+
+          <h5>Trochę teorii</h5>
+          <p>Słowo maszynowe (ang. machine word) i bajt to dwie różne jednostki.</p>
+          <ul>
+            <li>Bajt – jednostka informacji, która we współczesnych komputerach składa się z 8 bitów.</li>
+            <li>Słowo maszynowe – jednostka danych o rozmiarze charakterystycznym dla danej architektury procesora, związana m.in. z szerokością jego rejestrów i wykonywanych operacji.</li>
+          </ul>
+          <table>
+            <thead><tr><th scope="col">Jednostka</th><th scope="col">Rozmiar</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Bajt</th><td>8 bitów · 1 B</td></tr>
+              <tr><th scope="row">Słowo 16-bitowe</th><td>16 bitów · 2 B</td></tr>
+              <tr><th scope="row">Słowo 32-bitowe</th><td>32 bitów · 4 B</td></tr>
+              <tr><th scope="row">Słowo 64-bitowe</th><td>64 bitów · 8 B</td></tr>
+            </tbody>
+          </table>
+
+          <h5>Same operatory</h5>
+          <p><code>&lt;&lt;</code> – przesunięcie w lewo<br>
+            <code>&gt;&gt;</code> – przesunięcie w prawo… <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-4.html">pokaż więcej</a></p>
+        </details>
+        <hr>
       </section>
     </main>
   </body>
