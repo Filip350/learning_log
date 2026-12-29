@@ -7,6 +7,7 @@
     <title>Opus Magnum C++11 – Tom I – Learning Log – Filip Praski</title>
     <link rel="stylesheet" href="styles.css">
     <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
   </head>
   <body>
     <header></header>
@@ -142,6 +143,37 @@
           <h5>Same operatory</h5>
           <p><code>&lt;&lt;</code> – przesunięcie w lewo<br>
             <code>&gt;&gt;</code> – przesunięcie w prawo… <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-4.html">pokaż więcej</a></p>
+        </details>
+        <hr>
+        <details id="rozdzial-5">
+          <summary><h3>Rozdział 5 – Typy std::string i std::vector – pierwsza wzmianka</h3></summary>
+          <h4>Typ <code>std::string</code></h4>
+          <pre><code class="language-cpp">#include &lt;string&gt;</code></pre>
+
+          <h5>Tworzenie obiektu <code>string</code></h5>
+          <p>W taki sposób tworzymy obiekt <code>string</code>:</p>
+          <pre><code class="language-cpp">std::string solar{"Panel słoneczny"};</code></pre>
+          <p>Można też tak:</p>
+          <pre><code class="language-cpp">std::string nazwa_obiektu(ile_razy_powtorzyc, wybrany_znak);</code></pre>
+
+          <h5>Porównywanie obiektów <code>string</code> i C-stringów</h5>
+          <p>
+            Co wydaje się zupełnie naturalne i oczywiste, możemy porównać obiekt
+            <code>std::string</code> z C-stringiem za pomocą <code>==</code>.
+          </p>
+          <p>
+            Możemy też użyć operatorów <code>&lt;</code>, <code>&gt;</code>,
+            <code>&gt;=</code>, <code>&lt;=</code>. Trochę jak przy sprawdzaniu,
+            który napis jest pierwszy w alfabecie, tyle że tu liczy się kolejność
+            bajtów. Przy polskich literach może więc wyjść inaczej niż w słowniku.
+          </p>
+
+          <h5>Dodawanie stringów i C-stringów</h5>
+          <p>
+            Stringi możemy dodawać do siebie i do C-stringów operatorem <code>+</code>.
+            A dwóch C-stringów już tak nie dodamy. W takim wyrażeniu mamy dwa wskaźniki,
+            a C++ nie pozwala dodawać do siebie wskaźników. Z kolei <code>\0</code> na końcu
+            C-stringa oznacza koniec napisu… <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-5.html">pokaż więcej</a></p>
         </details>
         <hr>
       </section>

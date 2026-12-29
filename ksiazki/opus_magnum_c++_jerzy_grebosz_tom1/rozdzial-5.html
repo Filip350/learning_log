@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../../">
+    <title>Rozdział 5 – Typy std::string i std::vector – pierwsza wzmianka – Opus Magnum C++11 – Tom I – Learning Log – Filip Praski</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="header.js" defer></script>
+    <script src="vendor/prism/prism.min.js" defer></script>
+  </head>
+  <body>
+    <header></header>
+    <hr>
+    <main id="devlog">
+      <nav aria-label="Powrót do książki">
+        <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-5">← Opus Magnum C++11 – Tom I</a>
+      </nav>
+      <article>
+        <h2>Rozdział 5 – Typy std::string i std::vector – pierwsza wzmianka</h2>
+
+        <h3>Typ <code>std::string</code></h3>
+        <pre><code class="language-cpp">#include &lt;string&gt;</code></pre>
+
+        <h4>Tworzenie obiektu <code>string</code></h4>
+        <p>W taki sposób tworzymy obiekt <code>string</code>:</p>
+        <pre><code class="language-cpp">std::string solar{"Panel słoneczny"};</code></pre>
+        <p>Można też tak:</p>
+        <pre><code class="language-cpp">std::string nazwa_obiektu(ile_razy_powtorzyc, wybrany_znak);</code></pre>
+
+        <h4>Porównywanie obiektów <code>string</code> i C-stringów</h4>
+        <p>
+          Co wydaje się zupełnie naturalne i oczywiste, możemy porównać obiekt
+          <code>std::string</code> z C-stringiem za pomocą <code>==</code>.
+        </p>
+        <p>
+          Możemy też użyć operatorów <code>&lt;</code>, <code>&gt;</code>,
+          <code>&gt;=</code>, <code>&lt;=</code>. Trochę jak przy sprawdzaniu,
+          który napis jest pierwszy w alfabecie, tyle że tu liczy się kolejność
+          bajtów. Przy polskich literach może więc wyjść inaczej niż w słowniku.
+        </p>
+
+        <h4>Dodawanie stringów i C-stringów</h4>
+        <p>
+          Stringi możemy dodawać do siebie i do C-stringów operatorem <code>+</code>.
+          A dwóch C-stringów już tak nie dodamy. W takim wyrażeniu mamy dwa wskaźniki,
+          a C++ nie pozwala dodawać do siebie wskaźników. Z kolei <code>\0</code> na końcu
+          C-stringa oznacza koniec napisu.
+        </p>
+
+        <h4>Nadpisywanie obiektu <code>string</code> drugim</h4>
+        <p>Jeśli mamy dwa stringi, możemy napisać:</p>
+        <pre><code class="language-cpp">rozkaz = nowy;</code></pre>
+        <p>
+          Nadpisujemy stringa <code>rozkaz</code> tym, co jest w stringu <code>nowy</code>.
+          Żaden wskaźnik nam tu nie powstaje.
+        </p>
+
+        <h4><code>to_string</code></h4>
+        <p>
+          Jeśli chcemy umieścić w tekście liczbę, możemy najpierw zamienić ją na tekst
+          składający się z odpowiednio zapisanych cyfr. Do tego służy <code>std::to_string(liczba)</code>.
+        </p>
+
+        <h4><code>.size()</code> – długość obiektu <code>string</code></h4>
+        <p>
+          Długość stringa sprawdzamy przez <code>zmienna.size()</code>. W przypadku
+          <code>std::string</code> dostaniemy liczbę bajtów. Przy kodowaniu UTF-8
+          „Panel słoneczny” ma 15 znaków, ale <code>solar.size()</code> zwróci 16,
+          bo „ł” zajmuje dwa bajty.
+        </p>
+
+        <h3>Typ <code>std::vector</code></h3>
+        <pre><code class="language-cpp">#include &lt;vector&gt;</code></pre>
+        <p>
+          Generalnie <code>vector</code> to taka tablica, która może zmieniać rozmiar.
+          A jak słyszę „wektor”, to myślę o ciągu liczb opisujących kierunek
+          w n-wymiarowej przestrzeni. Generalnie chujowa nazwa, bo średnio oddaje to,
+          czym to jest, ale okej, nazwali to <code>vector</code> i tyle.
+        </p>
+        <p>
+          Tworząc wektor, trzeba powiedzieć, czego to będzie wektor. Intów, charów,
+          stringów, double’ów itp. Na przykład:
+        </p>
+        <pre><code class="language-cpp">std::vector&lt;double&gt; czynniki;
+std::vector&lt;std::string&gt; uczestnicy;</code></pre>
+        <p>Tak zdefiniowane wektory na razie niczego nie przechowują.</p>
+        <p>Możemy je też od razu załadować w ten sposób:</p>
+        <pre><code class="language-cpp">std::vector&lt;int&gt; liczby{1, 2, 5, 14, 3};</code></pre>
+
+        <h4>Odczytywanie elementów wektora</h4>
+        <p>
+          Do poszczególnych elementów mamy dostęp za pomocą <code>[]</code>,
+          czyli <code>nazwa_wektora[indeks_elementu]</code>.
+        </p>
+
+        <h4><code>.size()</code> obiektu <code>vector</code></h4>
+        <p>Mówi nam, ile mamy elementów w tym wektorze.</p>
+
+        <h4>Nadpisywanie elementów wektora</h4>
+        <pre><code class="language-cpp">wektor[1] = wartosc;</code></pre>
+
+        <h4>Inne możliwości definiowania wektora</h4>
+        <pre><code class="language-cpp">std::vector&lt;char&gt; symbole(10);      // 10 znaków '\0'
+std::vector&lt;char&gt; litery(12, '.'); // 12 kropek</code></pre>
+        <p>
+          W pierwszym przypadku mówimy, że chcemy wektor z 10 charami. Ponieważ nie
+          podaliśmy, co ma w nich być, dostajemy same zera, czyli znaki <code>'\0'</code>.
+        </p>
+        <p>
+          W przykładzie z <code>liczby</code> w klamrach <code>{}</code> podaliśmy
+          wartości kolejnych elementów. Tutaj w nawiasach <code>()</code> podajemy
+          liczbę elementów i ewentualnie wartość, którą każdy ma dostać.
+        </p>
+
+        <h4><code>.push_back()</code></h4>
+        <p>Dodaje nową wartość na końcu wektora.</p>
+        <pre><code class="language-cpp">nazwa_wektora.push_back(wartosc);</code></pre>
+        <p>
+          Ciekawostka: jest jeszcze jakaś klasa <code>std::valarray</code>.
+          Z tego, co rozumiem, robi coś podobnego, ale jest bardziej do matematycznych celów?
+          I guess. TODO: do sprawdzenia.
+        </p>
+
+        <h3>Zakresowe <code>for</code></h3>
+        <h4>Po co?</h4>
+        <p>Żeby za każdym razem nie pisać:</p>
+        <pre><code class="language-cpp">for (int i = 0; i &lt; wektor.size(); i++)</code></pre>
+        <p>Możemy użyć zakresowego <code>for</code>, które przeleci przez wszystkie elementy wektora:</p>
+        <pre><code class="language-cpp">for (auto element : wektor)</code></pre>
+
+        <h4>Jak to działa i po co nam <code>&amp;</code>?</h4>
+        <p>
+          W tej wersji w każdym obiegu pętli <code>element</code> jest kopią kolejnego
+          elementu wektora. A czasem tego nie chcemy, bo np. chcemy zmodyfikować
+          po kolei wszystkie elementy w samym wektorze. I wtedy możemy zrobić tak:
+        </p>
+        <pre><code class="language-cpp">for (auto &amp;element : wektor) {
+    element *= 10;
+}</code></pre>
+        <p>
+          Czasem też elementy naszego wektora mogą być tak duże, że w ogóle nie chcemy,
+          żeby zakresowe <code>for</code> je kopiowało. Wtedy też wystarczy posłużyć się
+          referencją <code>&amp;</code> i omijamy kopiowanie.
+        </p>
+
+        <h4>Inne pojemniki</h4>
+        <p>
+          Generalnie możemy też działać na innych pojemnikach, których na tym etapie
+          książki jeszcze nie poznaliśmy. Możemy nawet wpisać wartości od razu w pętli:
+        </p>
+        <pre><code class="language-cpp">for (auto el : {1, 2, 3, 4, 5})</code></pre>
+
+        <h4>Wady</h4>
+        <p>
+          W zakresowym <code>for</code> nie mamy od razu indeksów kolejnych elementów
+          wektora. To znaczy możemy je sobie wykreować, ale wtedy lepiej posłużyć się
+          zwykłym <code>for</code>.
+        </p>
+      </article>
+      <hr>
+      <nav aria-label="Nawigacja po rozdziałach">
+        <a rel="prev" href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/rozdzial-4.html">← Rozdział 4 – Operatory</a>
+        · <a href="ksiazki/opus_magnum_c++_jerzy_grebosz_tom1/index.html#rozdzial-5">Wróć do notatek</a>
+      </nav>
+    </main>
+  </body>
+</html>
