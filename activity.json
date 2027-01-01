@@ -1,5 +1,11 @@
 [
   {
+    "date": "2027-01-01",
+    "category": "Notatki",
+    "title": "Git – wartościowe źródła wiedzy",
+    "url": "notatki/git-wartosciowe-zrodla-wiedzy.html"
+  },
+  {
     "date": "2026-12-29",
     "category": "Książki",
     "title": "Opus Magnum C++11 – Rozdział 5",
